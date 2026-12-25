@@ -4,7 +4,7 @@ Current Phase: Phase 1 — 7-Day Validation Build
 
 Current Day: Day 2 — awaiting independent review on day-2
 
-Development Hours Used: approximately 0.33 / 25 hours (about 10 minutes per build day, 24 h 40 min remaining)
+Development Hours Used: approximately 0.37 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, 24 h 38 min remaining)
 
 Cash Spent: £0 / £200
 
@@ -51,7 +51,9 @@ Local foundation implemented and self-reviewed. Stopped before Day 2. No deploym
 
 ## Day 2 handover
 
-Six Marrakech galleries, mobile navigation and collection-scoped branding are ready for independent review. The old offline HTML was removed. See README.md for the live local workflow and updated screenshots. Typecheck, lint, build, nine tests and the separate production route test passed. See REVIEW.md for retest evidence. No deployment. Stop before Day 3 until reviewed.
+The landing page and feed now lead with buying a holiday apartment. Dates are labelled as a planned visit. Screenshots refreshed and the F07 limit tested. W13 and Day 5 branding tasks remain scheduled above.
+
+Six Marrakech galleries, mobile navigation and collection-scoped branding are ready for independent review. The old offline HTML was removed. See README.md for the live local workflow and updated screenshots. Typecheck, lint, build, eleven tests and the separate production route test passed. See REVIEW.md for retest evidence. No deployment. Stop before Day 3 until reviewed.
 
 ## Repository handover
 

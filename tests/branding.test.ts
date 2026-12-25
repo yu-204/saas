@@ -84,3 +84,27 @@ test("missing and unsafe branding falls back to the default theme without a logo
     assert.ok(html.includes(data.agency.name) && !html.includes("/logos/"));
   }
 });
+
+test("the buyer feed distinguishes homes for sale from planned visit dates", () => {
+  const data = toBuyer(fixture);
+  const html = renderToStaticMarkup(createElement(Collection, { data }));
+  assert.match(html, /6 apartments for sale within your budget/);
+  assert.ok(html.includes("Planned visit · " + data.dates));
+  assert.ok(html.includes("Fictional listings · Illustrative images"));
+  assert.doesNotMatch(html, /your trip to/i);
+});
+
+test("the feed renders 15 homes and the buyer mapper rejects a sixteenth", () => {
+  const source = structuredClone(fixture);
+  source.properties = Array.from({ length: 15 }, (_, index) => {
+    const home = structuredClone(fixture.properties[0]);
+    home.images[0].src = "/homes/test-" + index + ".webp";
+    return home;
+  });
+  const html = renderToStaticMarkup(
+    createElement(Collection, { data: toBuyer(source) }),
+  );
+  assert.equal(html.match(/<article/g)?.length, 15);
+  source.properties.push(fixture.properties[1]);
+  assert.throws(() => toBuyer(source), /Invalid collection scope/);
+});

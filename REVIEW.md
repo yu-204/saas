@@ -224,3 +224,11 @@ Based on `76c2040` and PRODUCT.md v1.2. The independent sections above are uncha
 - **W13.** STATUS.md schedules F17 with W2/W3, F18 extension and the F23 decision and privacy wording. No deferred persistence fixes were implemented.
 - **W14.** Run `npm test` for the two-agency render, isolation, contrast, invalid branding and fallback checks. Also inspected Chromium computed styles with the same production CSS and two rendered fixture variants. Solara Homes used its arch logo, DM Sans, ivory and white on forest (11.99:1). Atlas Living used its mountain logo, Lora, dark slate and black on sand (14.69:1). Feed and dialog shared the scoped background and accent. The Solara network trace showed only Inter and DM Sans font files. No settings, imports from websites or schema changes.
 - **Checks.** TypeScript, lint, production build and 9/9 tests passed. Chromium tested feed and dialog at 320, 360, 375, 390, 430, 768, 1024, 1280, 1440 and 1920 px. Fixed a 6 px thumbnail overflow at 320 and repeated the sweep with zero overflow or console errors. All six galleries cycled through three decoded images. Back and Escape returned to the collection. Axe reported zero violations on both screens at 375, 768 and 1440 px. Physical device testing remains outstanding.
+
+## Codex Day 2 follow-up — purchase wording and feed limit
+
+The landing page now describes buying a holiday apartment in Marrakech. The feed states the apartments are for sale within the buyer’s budget and labels the dates as a planned visit. No viewing is implied to be booked.
+
+- Added rendered copy coverage and an F07 boundary test for 15 displayed homes and rejection of a sixteenth.
+- Passed 11/11 tests, production private-route HTTP test, typecheck, lint and build. Repeated the ten-width Chromium feed and gallery sweep without overflow or console errors. Axe reported zero violations on both screens at 375, 768 and 1440 px.
+- Updated feed screenshots in docs/demo. On a fresh local Chromium run at 1.6 Mbps and 150 ms latency the final initial resource finished at 3.05 s on mobile and 2.55 s on desktop. Pending independent review.

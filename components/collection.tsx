@@ -171,15 +171,12 @@ export function Collection({ data: d }: { data: BuyerCollection }) {
               Welcome, {d.buyer}
             </h1>
             <p className="mt-2 text-[15px] sm:text-base">
-              {d.agent} has picked {d.properties.length} homes for your trip to{" "}
-              {d.destination.split(",")[0]}.
+              {d.agent} has shortlisted {d.properties.length}{" "}
+              {d.properties.length === 1 ? "apartment" : "apartments"} for sale
+              within your budget.
             </p>
           </div>
           <ul className="spec flex flex-wrap gap-x-5 gap-y-3 text-[13px] font-medium sm:text-sm">
-            <li>
-              <CalendarDays />
-              {d.dates}
-            </li>
             <li>
               <Wallet />
               Up to {euros.format(d.budget)}
@@ -187,6 +184,10 @@ export function Collection({ data: d }: { data: BuyerCollection }) {
             <li>
               <House />
               {d.purpose}
+            </li>
+            <li>
+              <CalendarDays />
+              Planned visit · {d.dates}
             </li>
           </ul>
         </section>

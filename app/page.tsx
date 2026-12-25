@@ -14,8 +14,8 @@ export default function Home() {
           Know which properties your buyers want to visit before they land.
         </h1>
         <p className="mb-7 max-w-sm text-secondary">
-          See the {d.properties.length} homes {d.agency} picked for {d.buyer}’s
-          trip to {d.destination}.
+          {d.buyer} wants to buy a {d.purpose.toLowerCase()} in {d.destination}.
+          See the {d.properties.length} homes {d.agency} shortlisted for him.
         </p>
         <Button asChild>
           <a href="/demo">
