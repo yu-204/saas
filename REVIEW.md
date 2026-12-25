@@ -413,3 +413,58 @@ All 13 tests and typecheck passed. Migration 0004 copies the four property field
 - Chromium exercised in-person dates, video with dates undecided, a selected subset, rejection reasons, a buyer note and the exact fictional reference in PRODUCT.md section 3. Dropping the first response after commit produced Retry and the same request ID. A two-tab conflict preserved availability and required review. The confirmation describes a request only. Pilot terms are plain text pending Day 7. No messages are sent.
 - The form and receipt fit 320, 375, 430, 1280 and 1920 px without horizontal overflow. See [form](docs/demo/viewing-375.png) and [receipt](docs/demo/requested-375.png). Destination calendar days use Africa/Casablanca through Intl. The timezone regression uses historical dates across the 2026 seasonal change, avoiding predictions about future offsets.
 - Typecheck, lint, build, 14 unit/database tests, production HTTP and 14 Chromium tests passed. A separate process restart preserved the same demo scope, revision, memberships and draft. Local cost £0. No hosted resources, email, admin, real summary or later-day feature. Independent retest pending.
+
+## Day 4 — Independent review (25 December 2026)
+
+Reviewed `3650c15` against PRODUCT.md v1.3: read the server, database, migration and form code, reran every project check, then tested the production build in Chromium and directly through the API. No physical phone, Safari or hosted database was tested.
+
+**Decision: the database work is accepted. Day 4 is not accepted yet because of one blocker, B3. Do not merge `day-4` or start Day 5.**
+
+### Blocker
+
+**B3. Browser Back leaves the shortlist when the viewing form or confirmation is open.**
+- Evidence: opened `/demo`, saved a home, opened Request a viewing, filled in a note and pressed browser Back. The browser went to `/` and the form was lost. Back on the confirmation screen did the same.
+- Cause: property details add a browser history entry when opened. `ViewingDialog` does not.
+- Impact: on a phone, Back is the usual way to close a full-screen panel. The buyer loses the form and leaves the shortlist. This is the same class of failure as B1.
+- Close when: Back closes only the form or confirmation and returns to the same feed position. The X, Escape, Back to homes, double-tapped Back, and refresh with the form open must each behave safely. Back during a save must not lose the outcome. Reopening after an accidental close in the same visit should keep what was typed.
+
+### Warnings
+
+**W22. Closing and reopening the form after a lost reply can store the request twice. Fix now with B3.**
+- Evidence: the server saved the request but the reply was dropped. The form offered Retry. After closing, reopening and sending the same details, two separate requests were stored. The retry key lives only inside the open form. Retry without closing worked correctly.
+- Close when: an unconfirmed request keeps its key after the form is closed, so sending the same details returns the original receipt.
+
+**W23. The page keeps no sign that a viewing was requested. Fix now with B3.**
+- Evidence: after a successful request the footer still said "Draft saved" and offered "Send my preferences". After refresh nothing on the page mentioned the request.
+- Impact: buyers may send again or doubt that it worked, and the agent may receive repeats.
+- Close when: the page shows, from the database and after refresh, that a viewing has been requested. It must say requested, never confirmed. A further request may stay possible, but should be deliberate.
+
+**W24. The demo preview can contradict itself. Fix now with B3.**
+- Evidence: choosing 1–2 May 2027 produced a preview headed "12–15 March 2027" with May availability below it.
+- Impact: this is the screen meant to sell the product to agencies.
+- Close when: `/demo` starts with 12–15 March 2027 filled in, matching PRODUCT.md sections 3 and 6, and the heading does not contradict dates the visitor changes or leaves undecided. Private links must not be prefilled.
+
+**W25. Trip length has no sensible limit. Low priority, by Day 5.**
+- Evidence: a stay ending 31 December 9999 was accepted. Close when a reasonable maximum is enforced in both validation and the database.
+
+### Closed after review
+
+- **W2 — closed.** Submitted title, location, price and currency are copied and protected by the database.
+- **W4 — closed.** One key used in two collections gave two separate receipts. Six simultaneous sends with one key stored one request.
+- **W5 — closed.** Reversed, past, impossible, contradictory and out-of-range dates, unsaved or unknown homes, invalid slots and overlong notes were all refused.
+- **W7 — closed.** Storage faults return a generic 500, separate from missing links.
+- **W18 — closed for local use.** Choices, submissions and requests are stored in PostgreSQL with transactions and survived a server restart. The hosted driver still needs the same tests before deployment.
+- **W21 — closed.** Leaving with three choices still saving kept all three on return, sent nothing automatically and left nothing in browser storage.
+
+### Still open
+
+- **W20** before hosting. It matters more now because each new demo visitor creates a full copy of the agency and six properties.
+- **W3** on Day 5 must allow deliberate deletion, because submitted requests now refuse every delete.
+- **W9, W10, W13 and W14** are unchanged.
+
+### Verified
+
+- Typecheck, lint, 14 of 14 tests, route test, 14 of 14 browser tests and build passed. npm reported no known vulnerabilities.
+- One private link could not request against another collection or its homes. A revoked link was refused, including a retry of an earlier request. Private receipts carried no agent preview, and the link token did not appear in the server log.
+- Startup: the first `/demo` page took 0.03 s after a fresh start. The first private page took 1.3 s while the new database was created, and 0.4 s after a restart with an existing one. The earlier test timeout does not indicate a slow demo page.
+- Wording says requested, never confirmed. No email, admin or later-day feature. PRODUCT.md, earlier migrations and independent findings are unchanged.
