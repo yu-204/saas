@@ -202,3 +202,14 @@ No Day 1 feature falls outside `PRODUCT.md`, and nothing on its excluded list wa
 - Day 2: buyer screens take agency name, logo and accent colour from buyer-safe data, and use theme variables scoped to the collection. Do not add settings screens, new tables or new columns.
 - Day 5: F02 lets an administrator set them. Validate the colour format and restrict logo uploads to safe image types.
 - Close when: two fictional agencies with different names, logos and accents render correctly from the same code. Neither may show the other's branding, button text must meet 4.5:1 contrast for light and dark accents, and an agency with no logo or colour must fall back cleanly.
+
+## Independent Claude Code review — theming scope agreed (25 December 2026)
+
+**Owner decision:** F02 now includes page background colour and heading font. `PRODUCT.md` is v1.2. This settles the open theming question above and extends W14.
+
+- **Day 2:** include background colour and heading font in the theme variables, with the current ivory and DM Sans as defaults. Use fixture data only. No new database columns or settings screens.
+- **Day 5:** add the two agency fields in a new migration, update ARCHITECTURE.md and let an administrator set them. Do not edit migration 0001.
+- **Fonts:** suggested approved list is DM Sans, Inter, Montserrat, Playfair Display and Lora. Self-host them, load only the selected font and store a validated list key, never free text.
+- **Colours:** validate the format. Text must keep 4.5:1 contrast on any allowed background. Reject or adjust combinations that fail.
+- **W14 also closes only when** the two test agencies use different backgrounds and heading fonts.
+- **Day 5 budget:** the day is still capped at 4 hours. Complete F01–F06 and F15 first. If time runs short, report the background and font settings as unfinished instead of cutting access control or testing.

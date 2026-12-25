@@ -1,4 +1,4 @@
-# PRODUCT.md — Viewfolio Locked Validation Specification (v1.1)
+# PRODUCT.md — Viewfolio Locked Validation Specification (v1.2)
 
 **Product Name:** Viewfolio (Provisional)  
 **Tagline:** *From shortlist to viewing.*  
@@ -30,7 +30,7 @@
 | ID | Feature | Acceptance Requirement |
 | :--- | :--- | :--- |
 | F01 | Private administration | Only authenticated administrators can manage agencies and demos. |
-| F02 | Create agency | Configure agency name, logo, brand accent colour, agent name, agent photo, notification email, default language, timezone. |
+| F02 | Create agency | Configure agency name, logo, brand accent colour, page background colour, heading font (from an approved list), agent name, agent photo, notification email, default language, timezone. |
 | F03 | Create collection | Create a personalised buyer workspace with buyer reference/first name, language, and intro note. |
 | F04 | Duplicate demonstration | Clone an existing collection (agency + properties) WITHOUT copying buyer feedback or viewing requests. |
 | F05 | Manual property entry | Add property title, price, currency, approximate location, beds, baths, floor area, 3 key features, description, optional agent note, internal source note (private), and authorised photos. |
@@ -82,3 +82,4 @@ Immediately after a prospect submits a fictional viewing request in `/demo`, dis
 
 ## 7. Change Record
 - **v1.1 (25 December 2026):** Owner moved the seed demo from Alicante to Marrakech. Only sections 3 and 6 changed. The six Marrakech areas were proposed by the independent reviewer. Feature scope and exclusions are unchanged.
+- **v1.2 (25 December 2026):** Owner added page background colour and heading font to F02, so buyer collections match each agency's brand more closely. Layout stays the same for every agency. Reading themes from agency websites, custom CSS and uploaded fonts are not included.
