@@ -284,3 +284,12 @@ Base `36b423f`. The independent review above and PRODUCT.md are unchanged.
 - **Access.** After `npm run build`, `npm run test:routes` runs the production server against an isolated store. Two active links exercise wrong membership and scope, stale revisions, invalid payloads, expired and revoked writes and replaced credentials. Blocked writes leave the collections unchanged. A separate Chromium check confirmed refresh, isolation and revocation while a private page was open.
 - **Evidence.** Typecheck, lint, 11/11 Node tests, production build, HTTP integration and 2/2 Chromium tests passed. Production dependency audit reported zero known vulnerabilities. No horizontal overflow or console errors on the feed or detail view at 320, 360, 375, 390, 430, 768, 1024, 1280, 1440 and 1920 px. Axe reported zero violations at 375, 768 and 1440 px and on the 375 px reason and draft states. The first pass revealed a sticky bar obscuring controls. It now becomes sticky only after a change or error. Updated evidence is in docs/demo/.
 - **Limits.** Single-process local files and in-memory rate limits only. No hosted database adapter, physical phone or Safari testing. No later-day features. Independent retest requested.
+
+## Independent Claude Code review — agency login added to scope (25 December 2026)
+
+**Owner decision:** `PRODUCT.md` is v1.3 and adds F24, a basic agency login, after Day 7 and before the first pilot. This entry is a scope change only. It is not the Day 3 review, which is still pending.
+
+- **Day 3 and Day 4:** no change.
+- **Day 5 groundwork:** every admin read and write must take the agency from the verified session or from a record checked on the server, never from the browser alone. Keep founder access separate from agency access in the design. Do not build the agency login, agency accounts or role screens on Day 5.
+- **F24 acceptance tests:** agency A cannot read, change, link to or duplicate agency B's properties, collections, links or summaries, including by changing an ID in a request. An agency cannot change F02 settings. Disabling a login takes effect on its next request. Any cross-agency access is a blocker.
+- **Planning:** add F24 to STATUS.md after Day 7, and the stopwatch test after Day 5. See `docs/briefs/PILOT_TEST.md`.

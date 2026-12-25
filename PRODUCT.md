@@ -1,4 +1,4 @@
-# PRODUCT.md — Viewfolio Locked Validation Specification (v1.2)
+# PRODUCT.md — Viewfolio Locked Validation Specification (v1.3)
 
 **Product Name:** Viewfolio (Provisional)  
 **Tagline:** *From shortlist to viewing.*  
@@ -53,6 +53,14 @@
 | F22 | Pricing | Display approved Founding Agency Pilot (£99 / €119) and commercial pricing transparently. |
 | F23 | Pilot interest | Asynchronous pilot request form (no sales call booking widget). |
 
+### Pilot Readiness Step (after Day 7, before the first pilot starts)
+
+| ID | Feature | Acceptance Requirement |
+| :--- | :--- | :--- |
+| F24 | Agency login | One founder-created login per pilot agency. It can create and manage only that agency's own properties, collections, private links and buyer summaries, using the existing F03–F06, F15, F18 and F19 screens. The founder can disable it immediately. |
+
+F24 excludes public sign-up, team accounts, custom roles, billing, a separate dashboard, and changes to agency or theme settings (F02), which remain founder-only. It is not part of the 7-day build. No pilot's 30 days start until F24 passes independent review.
+
 ---
 
 ## 3. Critical Demo Flow: Two-Sided Payoff (Public Demo `/demo`)
@@ -83,3 +91,4 @@ Immediately after a prospect submits a fictional viewing request in `/demo`, dis
 ## 7. Change Record
 - **v1.1 (25 December 2026):** Owner moved the seed demo from Alicante to Marrakech. Only sections 3 and 6 changed. The six Marrakech areas were proposed by the independent reviewer. Feature scope and exclusions are unchanged.
 - **v1.2 (25 December 2026):** Owner added page background colour and heading font to F02, so buyer collections match each agency's brand more closely. Layout stays the same for every agency. Reading themes from agency websites, custom CSS and uploaded fonts are not included.
+- **v1.3 (25 December 2026):** Owner added F24, a basic agency login, as a separate step after Day 7 so pilot agencies can build their second collection alone. F01–F23 and the exclusions are unchanged.
