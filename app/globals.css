@@ -66,3 +66,23 @@ body:has(dialog[open]) {
 .buyer article h3 {
   padding-right: 3.25rem;
 }
+.choices button {
+  @apply flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-line px-2 font-medium;
+}
+.choices svg {
+  width: 17px;
+  height: 17px;
+}
+.buyer button:disabled {
+  cursor: default;
+}
+.choices button:not(:disabled):hover {
+  border-color: currentColor;
+}
+.buyer footer button:disabled:not(:has(.lucide-check)) {
+  background: var(--color-line);
+  color: var(--color-charcoal);
+}
+.buyer article {
+  scroll-margin-bottom: 125px;
+}

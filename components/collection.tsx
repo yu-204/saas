@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowUpRight,
   Bath,
@@ -14,6 +14,7 @@ import {
   House,
 } from "lucide-react";
 import type { BuyerCollection, Property } from "@/lib/security/buyer";
+import { Choices, SendBar, usePreferences } from "./preferences";
 import { Photo } from "./photo";
 
 const label = "Fictional listings · Illustrative images";
@@ -77,7 +78,15 @@ function Brand({ data }: { data: BuyerCollection }) {
     </div>
   );
 }
-function Details({ home, agent }: { home: Property; agent: string }) {
+function Details({
+  home,
+  agent,
+  children,
+}: {
+  home: Property;
+  agent: string;
+  children: React.ReactNode;
+}) {
   const [index, setIndex] = useState(0);
   const count = home.images.length;
   const move = (step: number) => setIndex((i) => (i + step + count) % count);
@@ -129,6 +138,7 @@ function Details({ home, agent }: { home: Property; agent: string }) {
       </section>
       <article className="rounded-xl border border-line bg-white p-5 text-charcoal sm:p-7">
         <Summary home={home} detail />
+        <div className="mt-4">{children}</div>
         <ul className="my-5 flex flex-wrap gap-2">
           {home.features.map((f) => (
             <li key={f} className="rounded-md bg-ivory px-2 py-1.5 text-sm">
@@ -147,8 +157,25 @@ function Details({ home, agent }: { home: Property; agent: string }) {
     </main>
   );
 }
-export function Collection({ data: d }: { data: BuyerCollection }) {
+export function Collection({
+  data: d,
+  privateLink = false,
+}: {
+  data: BuyerCollection;
+  privateLink?: boolean;
+}) {
+  const preferences = usePreferences(privateLink);
   const dialog = useRef<HTMLDialogElement>(null);
+  const returnY = useRef(0);
+  useEffect(() => {
+    function returnToFeed() {
+      if (!dialog.current?.open) return;
+      dialog.current.close();
+      window.scrollTo(0, returnY.current);
+    }
+    window.addEventListener("popstate", returnToFeed);
+    return () => window.removeEventListener("popstate", returnToFeed);
+  }, []);
   const [selected, setSelected] = useState<Property | null>(null);
   return (
     <div className="buyer" style={d.theme.variables as CSSProperties}>
@@ -172,8 +199,7 @@ export function Collection({ data: d }: { data: BuyerCollection }) {
             </h1>
             <p className="mt-2 text-[15px] sm:text-base">
               {d.agent} has shortlisted {d.properties.length}{" "}
-              {d.properties.length === 1 ? "apartment" : "apartments"} for sale
-              within your budget.
+              {d.properties.length === 1 ? "home" : "homes"} for sale.
             </p>
           </div>
           <ul className="spec flex flex-wrap gap-x-5 gap-y-3 text-[13px] font-medium sm:text-sm">
@@ -203,38 +229,50 @@ export function Collection({ data: d }: { data: BuyerCollection }) {
               key={p.images[0].src}
               className="group relative overflow-hidden rounded-xl border border-line bg-white text-charcoal focus-within:outline-2 focus-within:outline-offset-2"
             >
-              <div className="relative aspect-[1.55] bg-ivory">
-                <Photo image={p.images[0]} eager={i === 0} />
-                <span className="counter">
-                  <Images size={15} />
-                  {p.images.length} photos
-                </span>
-              </div>
-              <div className="p-5">
-                <Summary home={p} />
-                <button
-                  aria-haspopup="dialog"
-                  onClick={() => {
-                    setSelected(p);
-                    dialog.current?.showModal();
-                    dialog.current?.scrollTo(0, 0);
-                  }}
-                  aria-label={"View " + p.title}
-                  className="absolute inset-0 flex justify-end p-5 focus:outline-none"
-                >
-                  <span className="action mt-auto mb-[70px] grid size-11 place-items-center rounded-full">
-                    <ArrowUpRight size={21} />
+              <div className="relative">
+                <div className="relative aspect-[1.55] bg-ivory">
+                  <Photo image={p.images[0]} eager={i === 0} />
+                  <span className="counter">
+                    <Images size={15} />
+                    {p.images.length} photos
                   </span>
-                </button>
+                </div>
+                <div className="p-5">
+                  <Summary home={p} />
+                  <button
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                      returnY.current = window.scrollY;
+                      history.pushState({ propertyOpen: true }, "");
+                      setSelected(p);
+                      dialog.current?.showModal();
+                      dialog.current?.scrollTo(0, 0);
+                    }}
+                    aria-label={"View " + p.title}
+                    className="absolute inset-0 flex justify-end p-5 focus:outline-none"
+                  >
+                    <span className="action mt-auto mb-[70px] grid size-11 place-items-center rounded-full">
+                      <ArrowUpRight size={21} />
+                    </span>
+                  </button>
+                </div>
+              </div>
+              <div className="px-5 pb-5">
+                <Choices controller={preferences} index={i} />
               </div>
             </article>
           ))}
         </div>
       </main>
+      <SendBar controller={preferences} />
       <dialog
         className="buyer fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none"
         ref={dialog}
         aria-labelledby="property-heading"
+        onCancel={(event) => {
+          event.preventDefault();
+          history.back();
+        }}
         onClose={() => setSelected(null)}
       >
         <header className="border-b border-line bg-white">
@@ -242,14 +280,24 @@ export function Collection({ data: d }: { data: BuyerCollection }) {
             <Brand data={d} />
             <button
               className="action flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-3 text-sm font-medium"
-              onClick={() => dialog.current?.close()}
+              onClick={() => history.back()}
             >
               <ChevronLeft size={18} />
               Back<span className="hidden sm:inline"> to collection</span>
             </button>
           </div>
         </header>
-        {selected && <Details home={selected} agent={d.agent} />}
+        {selected && (
+          <Details home={selected} agent={d.agent}>
+            <Choices
+              controller={preferences}
+              index={d.properties.indexOf(selected)}
+            />
+            <p role="status" className="mt-2 text-xs">
+              {preferences.message}
+            </p>
+          </Details>
+        )}
       </dialog>
     </div>
   );

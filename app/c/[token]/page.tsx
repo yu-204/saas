@@ -19,5 +19,5 @@ export default async function PrivatePage({ params }: Props) {
   const data = await read((await params).token);
   if (!data) notFound();
   if (data === "forbidden") forbidden();
-  return <Collection data={data} />;
+  return <Collection data={data} privateLink />;
 }

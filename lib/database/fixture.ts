@@ -24,6 +24,7 @@ function home(
   agentNote?: string,
 ) {
   return {
+    slug,
     title,
     location,
     price,

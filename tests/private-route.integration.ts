@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:http";
@@ -40,10 +40,9 @@ test("production private-link route enforces access, privacy headers and generic
   const save = (fields: object) =>
     writeFile(".local/demo.json", JSON.stringify({ ...store, ...fields }));
   async function check(token: string, status: number) {
-    const response = await fetch(
-      "http://127.0.0.1:" + port + "/c/" + token,
-      { redirect: "manual" },
-    );
+    const response = await fetch("http://127.0.0.1:" + port + "/c/" + token, {
+      redirect: "manual",
+    });
     assert.equal(response.status, status);
     assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
     assert.equal(response.headers.get("referrer-policy"), "no-referrer");
@@ -88,4 +87,109 @@ test("production private-link route enforces access, privacy headers and generic
   await save({ access_token_hash: hashToken(replacement) });
   await check(active, 404);
   await check(replacement, 200);
+
+  // Two independently authorised collections share the fictional inventory.
+  const second = { ...store, access_token_hash: hashToken(replacement) };
+  const links = async (fields: object = {}) =>
+    writeFile(
+      ".local/demo.json",
+      JSON.stringify([{ ...store, ...fields }, second]),
+    );
+  await links();
+  async function preferences(token: string, status: number, body?: unknown) {
+    const response = await fetch(
+      "http://127.0.0.1:" + port + "/api/preferences/private",
+      {
+        method: body ? "POST" : "GET",
+        headers: {
+          authorization: "Bearer " + token,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(body),
+      },
+    );
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    const text = await response.text();
+    for (const hidden of [
+      token,
+      hashToken(token),
+      "internal_source_note",
+      "notification_email",
+      "access_token_hash",
+    ])
+      assert.ok(!text.includes(hidden));
+    return JSON.parse(text) as import("../lib/preferences").Preferences;
+  }
+  const a = await preferences(active, 200);
+  const b = await preferences(replacement, 200);
+  assert.notEqual(a.scope, b.scope);
+  const draft = {
+    action: "draft",
+    revision: 0,
+    scope: a.scope,
+    id: a.homes[0].id,
+    choice: { status: "saved" },
+  };
+  await preferences(active, 404, { ...draft, id: b.homes[0].id });
+  await preferences(active, 404, { ...draft, scope: b.scope });
+  await preferences(active, 404, {
+    action: "send",
+    scope: b.scope,
+    revision: 0,
+  });
+  await preferences(generateToken(), 404, draft);
+  for (const choice of [
+    { status: "saved", reason: "Other" },
+    { status: "neutral", reason: "Other" },
+    { status: "rejected", reason: "zzz" },
+    { status: "rejected", reason: "Skip" },
+    { status: "unknown" },
+  ]) {
+    await preferences(active, 400, { ...draft, choice });
+  }
+  const saved = await preferences(active, 200, draft);
+  assert.equal(saved.sent, false);
+  assert.equal(saved.homes[0].choice.status, "saved");
+  await preferences(active, 409, draft);
+  const send = { action: "send", revision: 1, scope: a.scope };
+  for (const fields of [
+    { expires_at: new Date(0).toISOString() },
+    { revoked_at: new Date().toISOString() },
+  ]) {
+    await links(fields);
+    await preferences(active, 403, {
+      ...draft,
+      revision: 1,
+      choice: { status: "neutral" },
+    });
+    await preferences(active, 403, send);
+    await preferences(active, 403);
+    assert.deepEqual(await preferences(replacement, 200), b);
+  }
+  await links();
+  assert.deepEqual(await preferences(active, 200), saved);
+  const sent = await preferences(active, 200, send);
+  assert.ok(sent.sent);
+  assert.deepEqual(await preferences(active, 200, send), sent);
+  const skipped = await preferences(active, 200, {
+    ...draft,
+    revision: 1,
+    choice: { status: "rejected" },
+  });
+  assert.deepEqual(skipped.homes[0].choice, {
+    status: "rejected",
+    reason: null,
+  });
+  assert.equal(skipped.sent, false);
+  const persisted = JSON.parse(
+    await readFile(
+      ".local/preferences/private-" + store.access_token_hash + ".json",
+      "utf8",
+    ),
+  );
+  assert.equal(persisted.submitted.choices[draft.id].status, "saved");
+  assert.deepEqual(await preferences(replacement, 200), b);
+  await save({ access_token_hash: hashToken(replacement) });
+  await preferences(active, 404, { ...draft, revision: 2 });
 });

@@ -272,3 +272,15 @@ Reviewed `8e9990d` against PRODUCT.md v1.2. Method: read all changed source, rer
 - Gallery controls work. Escape closes the view and returns focus to the same card.
 - No private field or value was found in the browser bundle.
 - "Planned visit" and "for sale" make it clear this is a property purchase and do not imply a confirmed viewing.
+
+## Codex Day 3 handover — pending independent retest
+
+Base `36b423f`. The independent review above and PRODUCT.md are unchanged.
+
+- **W15 first.** Reproduced the failure on the merged build. Browser Back from Parkside flat returned to the landing page. The new history entry contains a boolean marker only, with no new URL or property data. Run `npm run test:browser` per README.md to retest browser Back, Escape and the on-screen Back button. All three restore scroll position and card focus. A second Back leaves the feed.
+- **W16.** The shared feed uses “home” or “homes for sale” without claiming a budget match. The buyer’s own budget remains labelled separately.
+- **F09–F11.** Feed and detail controls share a server draft. The browser test saves, removes, rejects with and without a reason, restores a previous favourite after refresh, submits explicitly and verifies isolation in a new browser context. A subsequent draft does not overwrite the last submitted copy. No email, agent summary or viewing request is created.
+- **W5 feedback only.** Strict Zod payloads and migration 0002 constrain reasons to F10 and rejected status. Skip maps to null. Production HTTP and PGlite tests reject invalid reasons and contradictions. The Day 4 checks remain deferred.
+- **Access.** After `npm run build`, `npm run test:routes` runs the production server against an isolated store. Two active links exercise wrong membership and scope, stale revisions, invalid payloads, expired and revoked writes and replaced credentials. Blocked writes leave the collections unchanged. A separate Chromium check confirmed refresh, isolation and revocation while a private page was open.
+- **Evidence.** Typecheck, lint, 11/11 Node tests, production build, HTTP integration and 2/2 Chromium tests passed. Production dependency audit reported zero known vulnerabilities. No horizontal overflow or console errors on the feed or detail view at 320, 360, 375, 390, 430, 768, 1024, 1280, 1440 and 1920 px. Axe reported zero violations at 375, 768 and 1440 px and on the 375 px reason and draft states. The first pass revealed a sticky bar obscuring controls. It now becomes sticky only after a change or error. Updated evidence is in docs/demo/.
+- **Limits.** Single-process local files and in-memory rate limits only. No hosted database adapter, physical phone or Safari testing. No later-day features. Independent retest requested.

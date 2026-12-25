@@ -88,7 +88,8 @@ test("missing and unsafe branding falls back to the default theme without a logo
 test("the buyer feed distinguishes homes for sale from planned visit dates", () => {
   const data = toBuyer(fixture);
   const html = renderToStaticMarkup(createElement(Collection, { data }));
-  assert.match(html, /6 apartments for sale within your budget/);
+  assert.match(html, /6 homes for sale/);
+  assert.doesNotMatch(html, /within your budget/i);
   assert.ok(html.includes("Planned visit · " + data.dates));
   assert.ok(html.includes("Fictional listings · Illustrative images"));
   assert.doesNotMatch(html, /your trip to/i);

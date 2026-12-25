@@ -1,6 +1,6 @@
 # Viewfolio
 
-Day 2 presents six fictional Marrakech apartments selected by Solara Homes for James. Open a card to browse the gallery, read the specifications and see any agent note. Swipe or use the photo controls. Back or Escape returns to the feed. No credentials, paid services or remote database are required.
+Day 3 presents six fictional Marrakech apartments selected by Solara Homes for James. Open a card to browse the gallery, read the specifications and see any agent note. Swipe or use the photo controls. Browser Back, the on-screen Back button and Escape return to the same place in the feed. No credentials, paid services or remote database are required.
 
 ## Local development
 
@@ -15,6 +15,14 @@ Open [the landing page](http://127.0.0.1:3000/) or [James’s Marrakech collecti
 
 Run `npm run --silent link` in a second terminal for a one-time display of a private demo path. Append it to the local origin. This replaces the previous link. The ignored file `.local/demo.json` contains a SHA-256 digest, a 14-day expiry and a nullable revocation timestamp. Set revoked_at to an ISO timestamp to revoke. Never share or log the URL. Only use fictional data. This local adapter is unsuitable for shared deployments.
 
+## Buyer preferences
+
+Select **Save** or **Not for me** in the feed or detail view. Pick a reason or skip to reject without one. Undo restores the prior selection. Changes become drafts automatically. **Send my preferences** records the latest submitted choices separately on the local server. Later edits remain drafts until sent again. No messages or email are sent.
+
+The public demo uses a 14-day HTTP-only cookie to isolate browsers. Each local private link represents its own fictional collection. Generating a new link replaces access to the previous one. The private API checks the bearer token on each request and accepts only that collection’s membership IDs and revision. A stale edit requires a refresh.
+
+Ignored files under `.local/preferences/` store draft and submitted choices. Only use a single local server with persistent disk. Expired records have no automatic cleanup. In-memory IP and link rate limits reset on restart. Hosting will require transactional storage, trusted proxy configuration and shared rate limits.
+
 ## Checks
 
 ```sh
@@ -25,15 +33,19 @@ npm run build
 npm run test:routes
 ```
 
+For browser tests, run `npm start -- -H 127.0.0.1 -p 3001` after the build, then `npm run test:browser` in another terminal. Set CHROMIUM_PATH if Chromium is outside /usr/bin/chromium. TEST_ORIGIN overrides the local test URL.
+
 Run the route test after building. It starts the production app on a temporary loopback port with an isolated link store. Tests use Node and embedded PostgreSQL (PGlite), including temporary Supabase role names. The SQL migration assumes those roles exist. No hosted migrations have run. Composite foreign keys ensure agency membership and request snapshots reference the same collection. Positions 1–15 limit each collection. All seven tables use default-deny RLS. A future server adapter must enforce access on every operation and set explicit expiry at creation.
 
 ## Handover
 
-See [status](STATUS.md) and [review](REVIEW.md). The data layer maps only buyer fields. Each gallery contains three generated, illustrative photographs served as responsive local WebP files. The buyer theme uses a local logo, validated colours and an approved self-hosted heading font. Theme settings are fixture-only. The collection is deliberately read-only. No feedback, viewing requests, notifications or admin surfaces are active.
+See [status](STATUS.md) and [review](REVIEW.md). The data layer maps only buyer fields. Each gallery contains three generated, illustrative photographs served as responsive local WebP files. The buyer theme uses a local logo, validated colours and an approved self-hosted heading font. Theme settings are fixture-only. Viewing requests, notifications and admin surfaces remain out of scope.
 
 [Mobile](docs/demo/demo-375.jpg) · [Tablet](docs/demo/demo-768.jpg) · [Desktop](docs/demo/demo-1440.jpg)
 
 [Mobile gallery](docs/demo/details-375.jpg) · [Tablet gallery](docs/demo/details-768.jpg) · [Desktop gallery](docs/demo/details-1440.jpg)
+
+[Draft preferences](docs/demo/draft-375.jpg) · [Optional reasons](docs/demo/reasons-375.jpg)
 
 ## Repository guide
 

@@ -1,23 +1,37 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { canRead, matchesToken } from "../security/access";
 import { toBuyer } from "../security/buyer";
 import { fixture } from "./fixture";
-const schema = z.object({
-  access_token_hash: z.string(),
+
+export const accessSchema = z.object({
+  access_token_hash: z.string().regex(/^[a-f0-9]{64}$/),
   expires_at: z.iso.datetime(),
   revoked_at: z.string().nullable(),
 });
+const links = z.union([
+  accessSchema.array(),
+  accessSchema.transform((value) => [value]),
+]);
 export const demo = () => toBuyer(fixture);
-export async function privateCollection(token: string) {
+
+// Each local private link represents an independent copy of the seed collection.
+export function privateAccess(token: string) {
+  let source: string;
   try {
-    const access = schema.parse(
-      JSON.parse(await readFile(".local/demo.json", "utf8")),
-    );
-    if (!matchesToken(token, access)) return null;
-    return canRead(token, access) ? demo() : "forbidden";
-  } catch {
-    return null;
+    source = readFileSync(".local/demo.json", "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
   }
+  const access = links
+    .parse(JSON.parse(source))
+    .find((row) => matchesToken(token, row));
+  if (!access) return null;
+  return canRead(token, access) ? access : "forbidden";
+}
+export async function privateCollection(token: string) {
+  const access = privateAccess(token);
+  return access && access !== "forbidden" ? demo() : access;
 }

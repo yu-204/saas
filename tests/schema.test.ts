@@ -9,6 +9,9 @@ test("Postgres migration, RLS, tenant constraints, dates and idempotency", async
     await db.exec(
       readFileSync("supabase/migrations/0001_initial_schema.sql", "utf8"),
     );
+    await db.exec(
+      readFileSync("supabase/migrations/0002_feedback_reasons.sql", "utf8"),
+    );
     const tables = await db.query(
       "select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and relrowsecurity and not has_table_privilege('anon',oid,'SELECT, INSERT, UPDATE, DELETE')",
     );
@@ -24,6 +27,21 @@ test("Postgres migration, RLS, tenant constraints, dates and idempotency", async
       "'";
     await assert.rejects(db.exec(join("b")), { code: "23503" });
     await db.exec(join("a"));
+    await db.exec(
+      "insert into feedback(collection_property_id,status) select id,'rejected' from collection_properties",
+    );
+    await db.exec("update feedback set rejection_reason='Other'");
+    for (const change of [
+      "status='saved'",
+      "status='neutral'",
+      "rejection_reason='zzz'",
+      "rejection_reason='Skip'",
+    ]) {
+      await assert.rejects(db.exec("update feedback set " + change), {
+        code: "23514",
+      });
+    }
+    await db.exec("update feedback set status='saved', rejection_reason=null");
     const submit =
       "insert into viewing_requests(collection_id,idempotency_key,request_type) select id,'once','video' from collections";
     await db.exec(submit);
