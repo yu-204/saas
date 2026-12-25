@@ -362,3 +362,33 @@ Base `e6e62e1`. Reproduced the dropped edits, missing Retry, two-tab lock, dupli
 - **Additional Chromium checks.** Three taps in 130 ms with each request delayed 600 ms persisted after reload. Retry also worked in the open property dialog with no horizontal overflow at 320, 375 and 430 px. No physical device or Safari test was run.
 
 W18, W20, the stopwatch test and F24 are scheduled only. No merge or Day 4 implementation.
+
+## Day 3 — Independent retest (25 December 2026)
+
+Retested `42dafcf` after reading the full change, rerunning every check and repeating the original failure tests with new ones. No physical phone, Safari or hosted environment was tested.
+
+**Decision: Day 3 accepted. No blockers. `day-3` is approved to merge into `main`, including this review.** W18 is the first task on Day 4.
+
+### Closed after retest
+
+- **B2 — closed.** With 600 ms saves, three quick taps showed immediately and all three survived a refresh. With the network really off, two choices were kept, Retry failed safely, and both saved once back online without a refresh. The second-tab choice was kept alongside the first tab's. If the server saved but its reply was lost, Retry gave the right result for both a choice and Send. A choice made during Send stayed a new draft. Revoking a private link stopped editing and the later choice was not stored.
+- **W17 — closed.** Double-tapping Back stayed in the feed, and another property then opened and closed normally.
+- **W19 — closed.** Focus moved to Undo after a reason and stayed on Saved after a keyboard save.
+
+### New warning
+
+**W21. Choices still waiting to save are lost if the buyer leaves quickly. Fix on Day 4.**
+- Evidence: three homes were tapped with 600 ms saves and the page showed "3 saved · Saving…". Leaving the page straight away kept two and lost one, with no warning. Only the request in progress is protected.
+- Risk: smaller than B2, because it needs a slow connection and a quick exit, but it is realistic when a buyer switches back to WhatsApp.
+- Close when: the final state of all waiting choices is sent together when the page is hidden or closed, or is restored on the next visit in the same browser. The count must also not present unsaved choices as saved once a link becomes inactive. If anything is kept in the browser, do not store the private token, and clear it once saved.
+
+### Still open
+
+- **W18 and W7** first on Day 4. **W20** before hosting. **W2, W4 and the rest of W5** on Day 4. **W3 and W14** on Day 5. **W9, W10 and W13** are unchanged.
+
+### Verified
+
+- Typecheck, lint, 11 of 11 tests, route test, 10 of 10 browser tests and production build passed.
+- No server, API, migration, dependency or PRODUCT.md change, and no Day 4 feature. Earlier independent findings are unchanged.
+- No horizontal overflow or controls under 44 px at 320 and 430 px with Retry showing. No page errors in any scenario.
+- STATUS.md schedules W18, W20, W7, F24 and the stopwatch test as requested.
