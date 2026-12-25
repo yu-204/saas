@@ -116,3 +116,52 @@ Reviewed commit `0f0e292`. Method: read all source and Markdown, reran every che
 **Evidence for the reviewer.** The day-2 branch starts at main commit `a1bd905`. Compare that commit with the branch tip using `git diff --name-only a1bd905 HEAD`. Only AGENTS.md, STATUS.md and REVIEW.md should differ in this handover. Verify the daily branch instructions and confirm no daily work was pushed to main. Merge approval remains pending.
 
 **B1 — blocked.** The tracked tree at `a1bd905` has no PRODUCT.md. No fixtures were changed. Day 2, including W1 and W6, has not started. STATUS.md records the deferred W2–W5 and W7 deadlines. No independent findings have been closed.
+
+## Independent Claude Code review — specification reconciliation (25 December 2026)
+
+The owner supplied `PRODUCT.md` v1.0. It is committed unaltered and is now the locked scope. Only the owner can change it. This pass compared it with the Day 1 code and the other documents. It did not rerun the application, because no code has changed since `0f0e292`.
+
+**Decision: Day 2 may start, with W11 as its first task.** This is the independent approval required by AGENTS.md rule 2, so no separate W11 retest is needed before Day 2. W11 will be retested with the Day 2 review.
+
+### Closed
+
+- **B1 — closed.** The specification is in the repository. The remaining listing mismatch is tracked as W11.
+- **W8 — closed.** Retested at `415fe4d`: AGENTS.md requires daily branches, a stop for review and independent approval before merge. GitHub does not enforce this, so it relies on being followed.
+
+### Scope result
+
+No Day 1 feature falls outside `PRODUCT.md`, and nothing on its excluded list was found.
+
+### New warnings
+
+**W11. The demo listings do not match the locked seed. Fix first on Day 2.**
+- Requirement: section 6 lists six locations and a "2+ bed holiday apartment". F05 asks for three key features, a description and an optional agent note.
+- Evidence in `lib/database/fixture.ts`: "Parkside flat" is in Benalúa and has one bedroom. "Old town house" is a townhouse in Barrio de Santa Cruz. Cabo de las Huertas and San Juan Pueblo are missing. Every listing has two features, and none has a description or agent note.
+- Close when: all six locations match, every home is an apartment with at least two bedrooms within €250,000, and each has three features, a description and, where useful, an agent note. Keep the "Parkside flat" title, because MARKET_RESEARCH.md uses it in the demo payoff.
+
+**W12. The planned gallery has no photos. Fix on Day 2 with W1.**
+- Requirement: F08 needs a photo gallery for each property.
+- Evidence: there is one image per property, all in a single sheet.
+- Close when: each demo property has a small set of optimised images that suit its description, labelled as illustrative.
+
+**W13. The daily plan misses parts of the specification. Update STATUS.md now, build on the day shown.**
+- F18 link extension is not in the plan. Add it to Day 6.
+- F23 pilot requests have no table or defined destination. Decide before Day 7, and cover the prospect's contact details in the privacy wording.
+- F17 (Persistent collections) is not named in the plan. Close it through W2 and W3.
+
+### Effect on existing findings
+
+- **W2 and W3:** F17 confirms both. Preferences must survive a property being updated or marked unavailable.
+- **W5:** F10 supplies the allowed reasons: Too expensive, Wrong location, Too small, Interior style, Missing features, Other. "Skip" means no reason given.
+- **W10:** "James Wilson" is specified for the fictional demo, so it is accepted there. Real collections must still use a first name or reference only.
+
+### Owner decisions (none blocks Day 2)
+
+1. **Spanish subscription price.** `PRODUCT.md` gives only £99/month. DAY1_REQUEST.md and MARKET_RESEARCH.md also give €119/month. Needed before the Day 7 pricing page.
+2. **Budget, purpose and travel dates.** The demo shows them on the collection, but F03 and the schema have no fields for them. Either put them in the introduction note or approve new fields. Needed before Day 5.
+3. **Generated demo photos.** The specification avoids "generic AI illustrations" and F05 asks for authorised photos. Confirm that generated, labelled images are acceptable for outreach. Needed before outreach.
+
+### Minor design differences (optional)
+
+- Terracotta is specified for warnings but is used decoratively in the header, the demo badge and the location pin.
+- Prices are bold rather than semibold, and several text greens are outside the palette.
