@@ -185,3 +185,20 @@ No Day 1 feature falls outside `PRODUCT.md`, and nothing on its excluded list wa
 ### New owner decision
 
 4. **Pilot price for Morocco.** `PRODUCT.md` sets £99 for the UK and €119 for Spain, but nothing for Marrakech. Needed before Marrakech outreach and the Day 7 pricing page.
+
+## Independent Claude Code review — agency theming and photos (25 December 2026)
+
+**Owner decisions**
+
+- **Photos:** there is no permission to use any agency's website photos. Use hyper-realistic generated photos for the fictional demo, labelled "Fictional listings · Illustrative images".
+- **Theming:** each agency that signs up must see buyer collections that match its own brand and website.
+
+**Scope check.** F02 (logo, brand accent colour, agent name and photo) and the "agency-branded" buyer workspace already cover per-agency branding, on Day 5. Matching more of a website's look, such as its background colour and heading font, goes beyond F02 and awaits an owner decision before Day 5. Do not build it yet. Reading themes automatically from an agency's website is excluded, because section 5 rules out website scraping. Custom domains are also excluded.
+
+### New warning
+
+**W14. The buyer screens cannot be re-themed. Lay the foundation on Day 2, complete with F02 on Day 5.** This replaces the earlier hard-coded branding suggestion.
+- Evidence: `app/globals.css` fixes the brand colours for the whole site. `components/collection.tsx` has fixed colour values and a fixed logo icon. The buyer data does not include `brand_colour` or `logo_url`, although the schema stores both. The private route's title is hard-coded to "Solara Homes".
+- Day 2: buyer screens take agency name, logo and accent colour from buyer-safe data, and use theme variables scoped to the collection. Do not add settings screens, new tables or new columns.
+- Day 5: F02 lets an administrator set them. Validate the colour format and restrict logo uploads to safe image types.
+- Close when: two fictional agencies with different names, logos and accents render correctly from the same code. Neither may show the other's branding, button text must meet 4.5:1 contrast for light and dark accents, and an agency with no logo or colour must fall back cleanly.
