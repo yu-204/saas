@@ -293,3 +293,59 @@ Base `36b423f`. The independent review above and PRODUCT.md are unchanged.
 - **Day 5 groundwork:** every admin read and write must take the agency from the verified session or from a record checked on the server, never from the browser alone. Keep founder access separate from agency access in the design. Do not build the agency login, agency accounts or role screens on Day 5.
 - **F24 acceptance tests:** agency A cannot read, change, link to or duplicate agency B's properties, collections, links or summaries, including by changing an ID in a request. An agency cannot change F02 settings. Disabling a login takes effect on its next request. Any cross-agency access is a blocker.
 - **Planning:** add F24 to STATUS.md after Day 7, and the stopwatch test after Day 5. See `docs/briefs/PILOT_TEST.md`.
+
+## Day 3 — Independent Claude Code review (25 December 2026)
+
+Reviewed Codex commit `b163c08` against PRODUCT.md F09–F11, SECURITY.md and the Day 2 findings. Method: read all changed source, reran every check including the browser tests, then tested the production build with fast taps, dropped requests, repeated Back presses, invalid API requests and corrupted storage. No physical phone, Safari or hosted environment was tested.
+
+**Decision: not yet accepted. Fix B2 and W17 on `day-3`, then submit for retest. Do not merge or start Day 4.** The feature set, privacy controls and scope are sound.
+
+### Blocker
+
+**B2. Buyer choices are lost on slow or unreliable connections.**
+- Requirement: F09 and F11 require saved preferences and auto-saved drafts. F20 makes mobile the primary experience.
+- Evidence 1: with saves taking 600 ms, tapping Save on three homes within half a second recorded only one. `usePreferences` disables every choice button on the page while one save is running, so later taps do nothing.
+- Evidence 2: after one dropped request, the choice was not saved and all 12 choice buttons stayed disabled after the connection returned. `error` is never cleared, so only a page refresh recovers.
+- Evidence 3: with the collection open in two tabs, a choice in the second tab was lost and that tab also locked.
+- Risk: a buyer on mobile data believes homes were saved when they were not, and the agent receives a wrong shortlist.
+- Close when: a tap shows immediately, quick taps on different homes are all saved in order, a failed save keeps the choice and offers Retry without a refresh, and a revision conflict reloads the latest state and reapplies the buyer's latest change. "Send my preferences" must wait until all changes are saved, and must never report success if one failed. An expired or revoked link must still stop editing. Add browser tests for a slow, a dropped and a conflicting save.
+
+### Warnings
+
+**W17. A double tap on the on-screen Back button leaves the collection. Fix with B2.**
+- Evidence: double-tapping Back in a property went to the page before `/demo`. Each tap calls `history.back()`. Double Escape was safe.
+- Minor related behaviour: after refreshing with a property open, the first browser Back appears to do nothing.
+- Close when: repeated taps close the property once and stay in the feed, with a test.
+
+**W18. The real database has no scheduled day. Do this first on Day 4.**
+- Evidence: preferences are stored in local files. STATUS.md mentions Supabase only under Day 7 deployment, and ties W7 to an "adapter milestone" with no date.
+- Risk: viewing requests, administration, login and tenant isolation would be built and tested on temporary storage, then moved in the last three hours. The file store also needs one server with a persistent disk, which does not suit the planned Vercel hosting.
+- Close when: Day 4 begins with a PostgreSQL adapter using the existing migrations, tested locally at no cost with the existing embedded PostgreSQL. It must scope every query to the collection, use transactions for revision checks, and complete W7. Record in ARCHITECTURE.md how "Send my preferences" maps to a `shortlist_only` request, so each submission is kept. The local store currently overwrites the previous one.
+
+**W19. Keyboard and screen-reader users lose their place after each choice. Fix with B2 if practical, otherwise before Day 7.**
+- Evidence: after choosing a reason, or pressing Save from the keyboard, focus moved to the page body.
+- Close when: focus stays on the same control or moves to its replacement, such as Undo.
+
+**W20. The public demo can be made to create unlimited files. Fix before hosting.**
+- Evidence: 40 visits without a cookie created 40 stored records, and there is no clean-up. The IP limit trusts `x-forwarded-for`: 320 requests with changing values were never limited.
+- Close when: a record is created only on the first choice, expired records are removed, and limits use a client address supplied by the hosting platform and a shared store.
+
+### Closed after retest
+
+- **W15 — closed.** Browser Back returns to the same place in the feed, and a second Back leaves. The double-tap defect is tracked as W17.
+- **W16 — closed.** The feed says "homes for sale" and makes no budget claim.
+
+### Still open
+
+- **W5 — feedback part passed** in the API and the database. Viewing-request rules remain for Day 4.
+- **W7 — partly met.** Corrupted storage now returns a 500 with no path, stack or token shown or logged. Complete with W18.
+- **W2–W4, W9, W10, W13 and W14** are unchanged.
+
+### Verified
+
+- Scope: F09, F10 and F11 only. No viewing request, availability, agent summary, admin, email or excluded feature found. PRODUCT.md, migration 0001 and earlier independent findings were not changed by Codex.
+- Typecheck, lint, 11 of 11 tests, route test, two browser tests and production build passed. No known vulnerabilities reported at install.
+- Save, remove, reject, Skip and Undo work and survive a refresh. All six F10 reasons are present. Undo restores an earlier favourite.
+- Writes are checked on the server: missing or unknown link 404, expired or revoked 403, another collection's home or scope 404, cross-site 403, unknown fields 400, oversized 413, sending nothing 400.
+- Five simultaneous writes on one revision gave one success and four conflicts, with no corruption.
+- No horizontal overflow or controls under 44 px at 320 and 430 px with choices and reasons open.
