@@ -30,4 +30,19 @@ Tests use Node and embedded PostgreSQL (PGlite), including temporary Supabase ro
 
 See [status](STATUS.md) and [review](REVIEW.md). The data layer maps only buyer fields. Generated fictional images are local placeholders in a single six-image sheet. The collection is deliberately read-only. No feedback, viewing requests, notifications or admin surfaces are active.
 
-[Mobile](docs/demo-375.jpg) · [Tablet](docs/demo-768.jpg) · [Desktop](docs/demo-1440.jpg)
+[Mobile](docs/demo/demo-375.jpg) · [Tablet](docs/demo/demo-768.jpg) · [Desktop](docs/demo/demo-1440.jpg)
+
+## Repository guide
+
+| Area | Contents |
+| --- | --- |
+| [Demo](docs/demo/) | Screenshots and the [offline dossier](docs/demo/Viewfolio.html). Download the HTML file and open it in a browser. |
+| [Briefs](docs/briefs/) | Day 1 requirements and original execution instructions |
+| [Research](docs/research/) | Market hypotheses and proposed experiments |
+| [Engineering](docs/engineering/) | Database design and reliability rules. See also [security requirements](SECURITY.md). |
+| [App](app/) and [components](components/) | Next.js routes, styles and UI |
+| [Library](lib/) | Demo data, access checks and buyer-safe fields |
+| [Migrations](supabase/migrations/) | PostgreSQL schema and permissions |
+| [Tests](tests/) and [scripts](scripts/) | Automated checks and local demo link creation |
+
+![Desktop buyer demo](docs/demo/demo-1440.jpg)

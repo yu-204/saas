@@ -18,6 +18,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Viewfolio continuity
 
-Read STATUS.md, REVIEW.md and the project Markdown before work. Follow the locked daily scope. Keep local and preview data fictional. Preserve the 25-hour and £200 sprint caps. No scraping, customer-facing AI, n8n or Stripe. See DAY1_REQUEST.md for the supplied constraints. Codex implements and self-reviews. Keep independent reviewer findings separate. Update STATUS.md after each milestone.
+Read STATUS.md, REVIEW.md and the project Markdown before work. Follow the locked daily scope. Keep local and preview data fictional. Preserve the 25-hour and £200 sprint caps. No scraping, customer-facing AI, n8n or Stripe. See docs/briefs/DAY1_REQUEST.md for the supplied constraints. Codex implements and self-reviews. Keep independent reviewer findings separate. Update STATUS.md after each milestone.
 
 This continuity note summarises available instructions. The original Viewfolio AGENTS.md was absent from the supplied excerpt. Reconcile when available.
+
+Find sprint briefs in docs/briefs/, market research in docs/research/ and architecture in docs/engineering/. Keep STATUS.md and REVIEW.md at the root. After completing and verifying project work, commit the relevant files and push to yu-204/saas on GitHub unless the user directs otherwise. Check the remote first, preserve others’ changes, avoid force pushes and confirm the remote commit. Exclude credentials, private links, local data and build caches.
