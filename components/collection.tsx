@@ -1,136 +1,255 @@
+"use client";
+import { useRef, useState, type CSSProperties } from "react";
 import {
+  ArrowUpRight,
   Bath,
   BedDouble,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Images,
   MapPin,
   Scaling,
-  Sunrise,
   Wallet,
   House,
 } from "lucide-react";
-import { Card, Badge } from "./ui";
-import type { BuyerCollection } from "@/lib/security/buyer";
+import type { BuyerCollection, Property } from "@/lib/security/buyer";
+import { Photo } from "./photo";
+
+const label = "Fictional listings · Illustrative images";
 const euros = new Intl.NumberFormat("en-IE", {
   style: "currency",
   currency: "EUR",
   maximumFractionDigits: 0,
 });
-function PropertyCard({
+function Summary({
   home: p,
+  detail = false,
 }: {
-  home: BuyerCollection["properties"][number];
+  home: Property;
+  detail?: boolean;
 }) {
+  const Title = detail ? "h2" : "h3";
   return (
-    <Card>
-      <div className="aspect-[1.56] overflow-hidden">
-        <div
-          role="img"
-          aria-label={p.alt}
-          className="aspect-square -translate-y-[18%] bg-[url(/alicante.png)] bg-size-[303%_202%]"
-          style={{
-            backgroundPosition:
-              [0.25, 50, 99.75][p.photo % 3] +
-              "% " +
-              (p.photo < 3 ? 0.5 : 99.5) +
-              "%",
-          }}
-        />
+    <>
+      <p className="flex items-center gap-1.5 text-sm text-[#535e59]">
+        <MapPin size={15} />
+        {p.location}
+      </p>
+      <Title
+        id={detail ? "property-heading" : undefined}
+        className="mt-1 text-[22px] leading-tight"
+      >
+        {p.title}
+      </Title>
+      <p className="mt-2 text-xl font-semibold tracking-tight">
+        {euros.format(p.price)}
+      </p>
+      <div className="spec mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-4 text-sm">
+        <span>
+          <BedDouble />
+          {p.bedrooms} beds
+        </span>
+        <span>
+          <Bath />
+          {p.bathrooms} bath{p.bathrooms !== 1 && "s"}
+        </span>
+        <span>
+          <Scaling />
+          {p.area} m²
+        </span>
       </div>
-      <div className="p-5">
-        <p className="text-[22px] font-bold tracking-tight text-forest">
-          {euros.format(p.price)}
-        </p>
-        <h3 className="mt-1 text-xl text-charcoal">{p.title}</h3>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-[#58645e]">
-          <MapPin size={15} />
-          {p.location}
-        </p>
-        <div className="spec my-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-sm">
-          <span className="flex gap-2">
-            <BedDouble />
-            {p.bedrooms} bed{p.bedrooms !== 1 && "s"}
-          </span>
-          <span className="flex gap-2">
-            <Bath />
-            {p.bathrooms} bath{p.bathrooms !== 1 && "s"}
-          </span>
-          <span className="flex gap-2">
-            <Scaling />
-            {p.area} m²
+    </>
+  );
+}
+function Brand({ data }: { data: BuyerCollection }) {
+  return (
+    <div className="brand flex min-w-0 items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">
+      {data.theme.logo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={data.theme.logo}
+          alt=""
+          className="size-9 object-contain sm:size-11"
+        />
+      )}
+      {data.agency}
+    </div>
+  );
+}
+function Details({ home, agent }: { home: Property; agent: string }) {
+  const [index, setIndex] = useState(0);
+  const count = home.images.length;
+  const move = (step: number) => setIndex((i) => (i + step + count) % count);
+  const touch = useRef(0);
+  return (
+    <main className="wrap my-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <section aria-label="Photo gallery">
+        <div
+          className="relative aspect-[1.65] overflow-hidden rounded-xl bg-white sm:aspect-[2]"
+          onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            const dx = e.changedTouches[0].clientX - touch.current;
+            if (Math.abs(dx) > 55) move(dx < 0 ? 1 : -1);
+          }}
+        >
+          <Photo image={home.images[index]} eager large />
+          <button
+            className="gallery-nav left-2"
+            aria-label="Previous photo"
+            onClick={() => move(-1)}
+          >
+            <ChevronLeft />
+          </button>
+          <button
+            className="gallery-nav right-2"
+            aria-label="Next photo"
+            onClick={() => move(1)}
+          >
+            <ChevronRight />
+          </button>
+          <span className="counter" aria-live="polite">
+            {index + 1} / {count}
           </span>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {p.features.map((f) => (
-            <Badge key={f}>{f}</Badge>
+        <p className="mt-2 text-xs">{label}</p>
+        <div className="mt-4 flex gap-3">
+          {home.images.map((image, i) => (
+            <button
+              key={image.src}
+              aria-label={"Show " + image.alt}
+              aria-pressed={index === i}
+              className="h-14 w-24 overflow-hidden rounded-md aria-pressed:outline-2 aria-pressed:outline-offset-2"
+              onClick={() => setIndex(i)}
+            >
+              <Photo image={image} />
+            </button>
           ))}
         </div>
-      </div>
-    </Card>
+      </section>
+      <article className="rounded-xl border border-line bg-white p-5 text-charcoal sm:p-7">
+        <Summary home={home} detail />
+        <ul className="my-5 flex flex-wrap gap-2">
+          {home.features.map((f) => (
+            <li key={f} className="rounded-md bg-ivory px-2 py-1.5 text-sm">
+              {f}
+            </li>
+          ))}
+        </ul>
+        <p className="leading-relaxed">{home.description}</p>
+        {home.agentNote && (
+          <aside className="mt-5 border-l-3 border-[var(--accent)] pl-4 text-sm leading-relaxed">
+            <strong>A note from {agent}</strong>
+            <p>{home.agentNote}</p>
+          </aside>
+        )}
+      </article>
+    </main>
   );
 }
 export function Collection({ data: d }: { data: BuyerCollection }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState<Property | null>(null);
   return (
-    <>
+    <div className="buyer" style={d.theme.variables as CSSProperties}>
       <header className="border-b border-line bg-white">
-        <div className="wrap flex h-17 items-center justify-between md:h-20">
-          <div className="flex items-center gap-2 font-serif text-2xl tracking-tight text-forest md:text-[29px]">
-            <Sunrise
-              className="size-8 text-clay md:size-10"
-              strokeWidth={1.5}
-            />
-            {d.agency}
-          </div>
-          <Badge className="rounded-full border border-line bg-ivory px-3 py-1.5">
-            <span className="mr-2 size-1.5 rounded-full bg-clay" />
+        <div className="wrap flex min-h-18 items-center justify-between gap-2 py-3 sm:min-h-20">
+          <Brand data={d} />
+          <span className="shrink-0 rounded-full border border-line bg-ivory px-3 py-1.5 text-xs font-medium text-charcoal">
             Buyer demo
-          </Badge>
+          </span>
         </div>
       </header>
       <main className="wrap pb-12">
-        <section className="intro mt-5 rounded-2xl p-5 sm:mt-8 sm:p-9">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-forest">
-            <MapPin className="text-clay" size={17} />
-            {d.destination}
-          </p>
-          <h1 className="mt-3 text-[32px] leading-tight sm:text-[42px]">
-            Welcome, {d.buyer}
-          </h1>
-          <p className="mt-2 text-[15px] text-[#43584f] sm:text-base">
-            {d.agent} has picked {d.properties.length} homes for your upcoming
-            trip to Alicante.
-          </p>
-          <ul className="spec mt-5 flex flex-wrap gap-x-6 gap-y-3 text-[13px] font-medium text-forest sm:text-sm">
-            <li className="flex gap-2">
+        <section className="my-7 flex flex-wrap items-center justify-between gap-5 sm:my-10">
+          <div>
+            <p className="flex items-center gap-1.5 text-sm font-medium">
+              <MapPin size={16} />
+              {d.destination}
+            </p>
+            <h1 className="mt-2 text-[34px] leading-tight sm:text-[44px]">
+              Welcome, {d.buyer}
+            </h1>
+            <p className="mt-2 text-[15px] sm:text-base">
+              {d.agent} has picked {d.properties.length} homes for your trip to{" "}
+              {d.destination.split(",")[0]}.
+            </p>
+          </div>
+          <ul className="spec flex flex-wrap gap-x-5 gap-y-3 text-[13px] font-medium sm:text-sm">
+            <li>
               <CalendarDays />
               {d.dates}
             </li>
-            <li className="flex gap-2">
+            <li>
               <Wallet />
               Up to {euros.format(d.budget)}
             </li>
-            <li className="flex gap-2">
+            <li>
               <House />
               {d.purpose}
             </li>
           </ul>
         </section>
-        <div className="mt-7 mb-5 flex flex-wrap items-baseline justify-between gap-1 sm:mt-9">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-1 border-t border-current/20 pt-6">
           <h2 className="text-2xl sm:text-[28px]">
-            Your collection{" "}
-            <span className="ml-1 text-lg font-normal text-secondary">
-              ({d.properties.length})
-            </span>
+            Your collection ({d.properties.length})
           </h2>
-          <p className="text-xs text-[#57635e] sm:text-sm">
-            Fictional listings · Illustrative images
-          </p>
+          <p className="text-xs sm:text-sm">{label}</p>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {d.properties.map((p) => (
-            <PropertyCard key={p.title} home={p} />
+          {d.properties.map((p, i) => (
+            <article
+              key={p.images[0].src}
+              className="group relative overflow-hidden rounded-xl border border-line bg-white text-charcoal focus-within:outline-2 focus-within:outline-offset-2"
+            >
+              <div className="relative aspect-[1.55] bg-ivory">
+                <Photo image={p.images[0]} eager={i === 0} />
+                <span className="counter">
+                  <Images size={15} />
+                  {p.images.length} photos
+                </span>
+              </div>
+              <div className="p-5">
+                <Summary home={p} />
+                <button
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    setSelected(p);
+                    dialog.current?.showModal();
+                    dialog.current?.scrollTo(0, 0);
+                  }}
+                  aria-label={"View " + p.title}
+                  className="absolute inset-0 flex justify-end p-5 focus:outline-none"
+                >
+                  <span className="action mt-auto mb-[70px] grid size-11 place-items-center rounded-full">
+                    <ArrowUpRight size={21} />
+                  </span>
+                </button>
+              </div>
+            </article>
           ))}
         </div>
       </main>
-    </>
+      <dialog
+        className="buyer fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none"
+        ref={dialog}
+        aria-labelledby="property-heading"
+        onClose={() => setSelected(null)}
+      >
+        <header className="border-b border-line bg-white">
+          <div className="wrap flex min-h-18 items-center justify-between gap-2 py-2">
+            <Brand data={d} />
+            <button
+              className="action flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-3 text-sm font-medium"
+              onClick={() => dialog.current?.close()}
+            >
+              <ChevronLeft size={18} />
+              Back<span className="hidden sm:inline"> to collection</span>
+            </button>
+          </div>
+        </header>
+        {selected && <Details home={selected} agent={d.agent} />}
+      </dialog>
+    </div>
   );
 }

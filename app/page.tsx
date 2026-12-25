@@ -1,6 +1,9 @@
+import { demo } from "@/lib/database";
+import { Photo } from "@/components/photo";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui";
 export default function Home() {
+  const d = demo();
   return (
     <main className="wrap grid min-h-svh items-center gap-8 py-10 md:grid-cols-2">
       <div>
@@ -11,7 +14,8 @@ export default function Home() {
           Know which properties your buyers want to visit before they land.
         </h1>
         <p className="mb-7 max-w-sm text-secondary">
-          See the six homes Solara Homes picked for James’s trip to Alicante.
+          See the {d.properties.length} homes {d.agency} picked for {d.buyer}’s
+          trip to {d.destination}.
         </p>
         <Button asChild>
           <a href="/demo">
@@ -19,10 +23,14 @@ export default function Home() {
           </a>
         </Button>
       </div>
-      <div
-        aria-hidden
-        className="aspect-square rounded-2xl bg-[url(/alicante.png)] bg-size-[303%_202%] bg-position-[0.25%_0.5%]"
-      />
+      <figure>
+        <div className="aspect-[1.35] rounded-2xl overflow-hidden">
+          <Photo image={d.properties[0].images[0]} large eager />
+        </div>
+        <figcaption className="mt-2 text-sm">
+          Fictional listings · Illustrative images
+        </figcaption>
+      </figure>
     </main>
   );
 }

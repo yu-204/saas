@@ -34,7 +34,7 @@ test("six buyer properties without server fields or values", () => {
   const data = { ...fixture, ...access };
   const dto = toBuyer(data);
   assert.equal(dto.properties.length, 6);
-  assert.equal(new Set(dto.properties.map((p) => p.photo)).size, 6);
+  assert.equal(new Set(dto.properties.map((p) => p.images[0].src)).size, 6);
   assert.ok(dto.properties.every((p) => p.price <= dto.budget));
   for (const value of [
     "internal_source_note",

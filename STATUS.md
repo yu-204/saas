@@ -2,39 +2,46 @@
 
 Current Phase: Phase 1 — 7-Day Validation Build
 
-Current Day: Day 1 (Foundation)
+Current Day: Day 2 — awaiting independent review on day-2
 
-Development Hours Used: approximately 0.17 / 25 hours (10 minutes including preflight, about 24 h 50 min remaining)
+Development Hours Used: approximately 0.33 / 25 hours (about 10 minutes per build day, 24 h 40 min remaining)
 
 Cash Spent: £0 / £200
 
 Sprint Progress
 - [x] Day 1 (3h): Foundation, schema, design tokens, seeded Alicante collection shell
 
-- [ ] Day 2 (4h): Buyer experience (collection feed, full-screen details, mobile nav)
-  - [ ] B1 blocks implementation. Obtain the locked PRODUCT.md in Git, reconcile all six listings and await independent retest.
-  - [ ] W1 — Serve responsive compressed images per property, lazy-load below the fold and verify sub-5-second loading at 1.6 Mbps and 150 ms latency before outreach.
-  - [ ] W6 — Automate real private-link HTTP tests for active and denied links, headers and response content.
+- [x] Day 2 (4h): Buyer experience (collection feed, full-screen details, mobile nav)
+  - [x] Independent review cleared B1 and W8. PRODUCT.md v1.2 governs.
+  - [x] W11, W12 and W14 implementation submitted for retest with W1 and W6. Checkboxes record implementation only.
+  - [x] W1 — Serve responsive compressed images per property, lazy-load below the fold and verify sub-5-second loading at 1.6 Mbps and 150 ms latency before outreach.
+  - [x] W6 — Automate real private-link HTTP tests for active and denied links, headers and response content.
 
 - [ ] Day 3 (4h): Buyer interaction (save, reject + optional reasons, undo, persist, explicit submit)
+  - [ ] W5 — Use F10’s six allowed rejection reasons. Skip stores no reason.
   - [ ] W5 before feedback work — Validate rejection reasons and status combinations in Zod and PostgreSQL with negative tests.
   - [ ] W7 checkpoint — When the database adapter is added, return generic 5xx responses for storage faults and log without tokens. Test corrupted storage separately from missing links. The adapter milestone determines the deadline, even if it moves.
 
 - [ ] Day 4 (4h): Viewing requests (video/in-person, optional dates, local time, confirmation + two-sided demo payoff)
+  - [ ] F17 through W2 — Test that updating a property or marking it unavailable preserves historical preferences.
   - [ ] W2 before Day 4 — Snapshot title, location, price and currency. Test that submitted fields stay immutable except status and email_sent_at.
   - [ ] W4 before Day 4 — Scope idempotency keys and retries to the collection. Update the architecture and test isolation across collections.
   - [ ] W5 before viewing requests — Test Zod and database rejection of inconsistent dates, request types and undecided flags.
 
 - [ ] Day 5 (4h): Private administration (agency branding, manual property entry, duplication, private links, agent summaries)
+  - [ ] F17 through W3 — Preserve preferences on withdrawal. Resolve where budget, purpose and travel dates belong before Day 5.
+  - [ ] F02 / W14 — Validate logo uploads and branding settings. Add background colour and approved heading font key in a new migration and update ARCHITECTURE.md. Prioritise F01–F06 and F15 within four hours.
   - [ ] W3 before Day 5 — Document and test whole-collection erasure and property withdrawal while preserving submitted requests on withdrawal.
 
 - [ ] Day 6 (3h): Operational readiness (email notifications, expiry/revocation, WhatsApp share, EN/ES/FR i18n, security verification)
+  - [ ] F18 — Include link extension alongside expiry and revocation.
+  - [ ] Before Day 7 decide F23 pilot request destination and cover prospect contact details in privacy wording. Confirm Moroccan pilot price and Spanish subscription price before publication.
 
 - [ ] Day 7 (3h): Testing, deployment (Supabase + Vercel Pro), pricing/pilot pages, 60s demo video
 
 ## Day 1 handover
 
-Local foundation implemented and self-reviewed. Stopped before Day 2. No deployment or real buyer data. Independent review accepted Day 1 code. B1 remains open. See [review](REVIEW.md).
+Local foundation implemented and self-reviewed. Stopped before Day 2. No deployment or real buyer data. Independent review accepted Day 1 code. B1 was subsequently cleared. See [review](REVIEW.md).
 
 - Added Next.js App Router, strict TypeScript, Tailwind, local fonts, UI primitives, package lock and project configuration. See README.md for commands.
 - Added app routes, components, local artwork in public/, buyer fixtures in lib/database/, guards and DTO in lib/security/, scripts/link.ts, the seven-table Supabase migration, tests and three screenshots in docs/demo/.
@@ -42,7 +49,9 @@ Local foundation implemented and self-reviewed. Stopped before Day 2. No deploym
 - Recovered DAY1.md, SECURITY.md, CLAUDE.md, REVIEW.md, this tracker and ARCHITECTURE.md sections 3–4 from the supplied paste. Retained DAY1_REQUEST.md and MARKET_RESEARCH.md. AGENTS.md contains framework guidance and a local continuity note. The original AGENTS.md, PRODUCT.md and architecture sections 1–2 were only summarised. No ZIP was attached.
 - The first three property names and prices and two other titles follow the research. Remaining listing details and sixth home are provisional. Verify these and the independent review before advancing.
 
-Proposed Day 2 first task is the full-screen property detail view from the existing mobile feed, subject to the locked product specification. Leave feedback and requests for later milestones.
+## Day 2 handover
+
+Six Marrakech galleries, mobile navigation and collection-scoped branding are ready for independent review. The old offline HTML was removed. See README.md for the live local workflow and updated screenshots. Typecheck, lint, build, nine tests and the separate production route test passed. See REVIEW.md for retest evidence. No deployment. Stop before Day 3 until reviewed.
 
 ## Repository handover
 

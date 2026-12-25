@@ -1,3 +1,6 @@
+import "@fontsource-variable/lora/index.css";
+import "@fontsource-variable/playfair-display/index.css";
+import "@fontsource-variable/montserrat/index.css";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "./globals.css";

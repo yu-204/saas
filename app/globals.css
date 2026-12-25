@@ -21,17 +21,48 @@ h3 {
 .wrap {
   @apply mx-auto w-[91%] max-w-[1180px];
 }
-.intro {
-  background: #e8f0eb;
+.buyer {
+  background: var(--page);
+  color: var(--on-page);
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
 }
-@media (min-width: 960px) {
-  .intro {
-    background: #e8f0eb url(/coast.svg) right bottom / auto 100% no-repeat;
-  }
+.buyer :is(h1, h2) {
+  color: var(--page-heading);
+}
+.buyer article :is(h2, h3),
+.brand {
+  color: var(--card-heading);
+}
+.brand {
+  font-family: var(--font-heading);
+}
+.buyer button {
+  cursor: pointer;
+}
+.action {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.spec :is(li, span) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 .spec svg {
   width: 18px;
   height: 18px;
   stroke-width: 1.65;
-  color: #486259;
+}
+.counter {
+  @apply absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-medium text-white;
+}
+.gallery-nav {
+  @apply absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-charcoal;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.buyer article h3 {
+  padding-right: 3.25rem;
 }

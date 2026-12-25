@@ -1,4 +1,5 @@
 import type { fixture } from "../database/fixture";
+import { buyerTheme } from "./theme";
 export function toBuyer(data: typeof fixture) {
   const { agency, buyer, budget, dates, destination, purpose } = data;
   if (
@@ -11,7 +12,9 @@ export function toBuyer(data: typeof fixture) {
     throw new Error("Invalid collection scope");
   return {
     agency: agency.name,
+    theme: buyerTheme(agency),
     agent: agency.agent_name,
+    timezone: agency.timezone,
     buyer,
     budget,
     dates,
@@ -26,8 +29,9 @@ export function toBuyer(data: typeof fixture) {
         bathrooms,
         area,
         features,
-        photo,
-        alt,
+        description,
+        agentNote,
+        images,
       }) => ({
         title,
         location,
@@ -36,10 +40,12 @@ export function toBuyer(data: typeof fixture) {
         bathrooms,
         area,
         features,
-        photo,
-        alt,
+        description,
+        agentNote,
+        images: images.map(({ src, alt }) => ({ src, alt })),
       }),
     ),
   };
 }
 export type BuyerCollection = ReturnType<typeof toBuyer>;
+export type Property = BuyerCollection["properties"][number];
