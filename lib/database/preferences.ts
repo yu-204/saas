@@ -4,6 +4,8 @@ import { privateAccess } from "./links";
 import { generateToken, hashToken } from "../security/access";
 import { reasons, type Preferences, type Reason } from "../preferences";
 
+import { viewing, type Receipt } from "../viewing";
+import { snapshot, submitViewing } from "./requests";
 const choice = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("neutral") }),
   z.strictObject({ status: z.literal("saved") }),
@@ -17,11 +19,16 @@ const base = { scope: id, revision: z.number().int().nonnegative() };
 const change = z.discriminatedUnion("action", [
   z.strictObject({ ...base, action: z.literal("draft"), id, choice }),
   z.strictObject({ ...base, action: z.literal("send") }),
+  z.strictObject({ ...base, action: z.literal("request"), viewing }),
 ]);
 import { database, seed } from "./postgres";
 import type { Transaction } from "@electric-sql/pglite";
 type State = { scope: string; revision: number; active: boolean };
-type Result = { status: number; data?: Preferences; cookie?: string };
+type Result = {
+  status: number;
+  data?: Preferences & { receipt?: Receipt };
+  cookie?: string;
+};
 const shortlistKey = (s: State) => "shortlist:" + s.scope + ":" + s.revision;
 async function view(tx: Transaction, s: State): Promise<Preferences> {
   const { rows } = await tx.query<{
@@ -50,16 +57,6 @@ async function view(tx: Transaction, s: State): Promise<Preferences> {
       choice: status === "rejected" ? { status, reason } : { status },
     })),
   };
-}
-
-async function snapshot(tx: Transaction, scope: string, requestId: string) {
-  await tx.query(
-    `insert into request_properties(collection_id,viewing_request_id,property_id,feedback_status,rejection_reason)
- select cp.collection_id,$2,cp.property_id,coalesce(f.status,'neutral'),f.rejection_reason
- from collection_properties cp left join feedback f on f.collection_property_id=cp.id
- where cp.collection_id=$1`,
-    [scope, requestId],
-  );
 }
 
 export async function preferences(
@@ -99,6 +96,18 @@ export async function preferences(
       if (!parsed.success) return { status: 400 };
       const input = parsed.data;
       if (input.scope !== s.scope) return { status: 404 };
+      if (input.action === "request") {
+        const { status, receipt } = await submitViewing(
+          tx,
+          s.scope,
+          s.revision,
+          input.revision,
+          input.viewing,
+          isDemo,
+        );
+        if (!receipt) return { status };
+        return { status, data: { ...(await view(tx, s)), receipt } };
+      }
       if (input.revision !== s.revision) return { status: 409 };
       if (input.action === "draft") {
         const c = input.choice;
@@ -125,7 +134,7 @@ export async function preferences(
         if (!s.revision) return { status: 400 };
         const { rows } = await tx.query<{ id: string }>(
           `insert into viewing_requests(collection_id,idempotency_key,request_type)
-       values ($1,$2,'shortlist_only') on conflict do nothing returning id`,
+       values ($1,$2,'shortlist_only') on conflict(collection_id,idempotency_key) do nothing returning id`,
           [s.scope, shortlistKey(s)],
         );
         if (rows.length) await snapshot(tx, s.scope, rows[0].id);

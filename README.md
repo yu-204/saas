@@ -1,6 +1,6 @@
 # Viewfolio
 
-Day 3 presents six fictional Marrakech apartments selected by Solara Homes for James. Open a card to browse the gallery, read the specifications and see any agent note. Swipe or use the photo controls. Browser Back, the on-screen Back button and Escape return to the same place in the feed. No credentials, paid services or remote database are required.
+Day 4 presents six fictional Marrakech apartments selected by Solara Homes for James. Open a card to browse the gallery, read the specifications and see any agent note. Swipe or use the photo controls. Browser Back, the on-screen Back button and Escape return to the same place in the feed. No credentials, paid services or remote database are required.
 
 ## Local development
 
@@ -19,9 +19,17 @@ Run `npm run --silent link` in a second terminal for a one-time display of a pri
 
 Select **Save** or **Not for me** in the feed or detail view. Pick a reason or skip to reject without one. Undo restores the prior selection. Changes become drafts automatically. **Send my preferences** records the latest submitted choices separately on the local server. Later edits remain drafts until sent again. No messages or email are sent.
 
-The public demo uses a 14-day HTTP-only cookie to isolate browsers. Each local private link represents its own fictional collection. Generating a new link replaces access to the previous one. The private API checks the bearer token on each request and accepts only that collection’s membership IDs and revision. Choices appear immediately. Draft writes run in tap order and replay over newer revisions if another tab edits the collection. Send waits for earlier saves. If a save fails, keep the page open, use **Retry** and press **Send my preferences** again after saving. Pending choices are held in memory until confirmed. If a submission conflicts, review the updated draft before sending again. Expired or revoked links stop editing.
+The public demo uses a 14-day HTTP-only cookie to isolate browsers. Each local private link represents its own fictional collection. Generating a new link replaces access to the previous one. The private API checks the bearer token on each request and accepts only that collection’s membership IDs and revision. Choices appear immediately. Draft writes run in tap order and replay over newer revisions if another tab edits the collection. Send waits for earlier saves. If a save fails, keep the page open, use **Retry** and press **Send my preferences** again after saving. Pending choices are also kept by collection and home in local browser storage until saved. Reopening the same collection recovers the edits. Explicit submissions are never queued across visits. If a submission conflicts, review the updated draft before sending again. Expired or revoked links stop editing.
 
-Ignored files under `.local/preferences/` store draft and submitted choices. Only use a single local server with persistent disk. Expired records have no automatic cleanup. In-memory IP and link rate limits reset on restart. Hosting will require transactional storage, trusted proxy configuration and shared rate limits.
+## Viewing requests
+
+Save at least one home. Choose **Request a viewing**, select video or in-person and tick the saved homes to include. Choose dates and morning or afternoon availability in Marrakech local time, or choose **Dates undecided**. The optional note is limited to 500 characters. Use **Send viewing request** to save the request. The public demo shows a fictional agent preview. Private links receive only a buyer receipt. The agent still needs to arrange the time.
+
+[Viewing form](docs/demo/viewing-375.png) · [Fictional preview](docs/demo/requested-375.png)
+
+## Local PostgreSQL
+
+PGlite applies the ordered migrations on first access and stores data in ignored `.local/postgres/`. First startup can take several seconds. Day 3 JSON test preferences are left untouched and are not imported. Only use a single local server with persistent disk. Expired records have no automatic cleanup. In-memory IP and link rate limits reset on restart. Hosting will require managed PostgreSQL, trusted proxy configuration and shared rate limits.
 
 ## Checks
 
@@ -35,11 +43,11 @@ npm run test:routes
 
 For browser tests, run `npm start -- -H 127.0.0.1 -p 3001` after the build, then `npm run test:browser` in another terminal. Set CHROMIUM_PATH if Chromium is outside /usr/bin/chromium. TEST_ORIGIN overrides the local test URL.
 
-Run the route test after building. It starts the production app on a temporary loopback port with an isolated link store. Tests use Node and embedded PostgreSQL (PGlite), including temporary Supabase role names. The SQL migration assumes those roles exist. No hosted migrations have run. Composite foreign keys ensure agency membership and request snapshots reference the same collection. Positions 1–15 limit each collection. All seven tables use default-deny RLS. A future server adapter must enforce access on every operation and set explicit expiry at creation.
+Run the route test after building. It starts the production app on a temporary loopback port with an isolated link store. Tests use Node and embedded PostgreSQL (PGlite), including temporary Supabase role names. The SQL migration assumes those roles exist. No hosted migrations have run. Composite foreign keys ensure agency membership and request snapshots reference the same collection. Positions 1–15 limit each collection. All seven tables use default-deny RLS. The local adapter checks access on each operation and sets an explicit expiry at creation. The route tests deliberately trigger storage errors to verify safe failures.
 
 ## Handover
 
-See [status](STATUS.md) and [review](REVIEW.md). The data layer maps only buyer fields. Each gallery contains three generated, illustrative photographs served as responsive local WebP files. The buyer theme uses a local logo, validated colours and an approved self-hosted heading font. Theme settings are fixture-only. Viewing requests, notifications and admin surfaces remain out of scope.
+See [status](STATUS.md) and [review](REVIEW.md). The data layer maps only buyer fields. Each gallery contains three generated, illustrative photographs served as responsive local WebP files. The buyer theme uses a local logo, validated colours and an approved self-hosted heading font. Theme settings are fixture-only. Notifications, operational summaries and admin surfaces remain out of scope.
 
 [Mobile](docs/demo/demo-375.jpg) · [Tablet](docs/demo/demo-768.jpg) · [Desktop](docs/demo/demo-1440.jpg)
 

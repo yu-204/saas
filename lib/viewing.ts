@@ -35,3 +35,31 @@ export const viewing = z
     );
   });
 export type Viewing = z.infer<typeof viewing>;
+
+export type Receipt = {
+  id: string;
+  kind: Viewing["kind"];
+  preview?: {
+    arrival: string | null;
+    departure: string | null;
+    slots: Viewing["slots"];
+    note: string | null;
+    homes: {
+      title: string;
+      location: string;
+      price: number;
+      currency: string;
+      selected: boolean;
+      reason: string | null;
+    }[];
+  };
+};
+
+export function destinationDay(zone: string, now = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: zone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}

@@ -327,3 +327,106 @@ test("closing with three pending edits restores only draft choices and clears br
   await next.getByText("3 saved · 0 rejected").waitFor();
   await next.getByText("Draft saved").waitFor();
 });
+
+test("in-person request shows only selected homes, local slots and fictional reasons after durable retry", async (t) => {
+  const { page, button } = await demo(t);
+  await button(0).click();
+  await button(1).click();
+  const rejected = page.locator("article").nth(2);
+  await rejected.getByText("Not for me").click();
+  await rejected.getByText("Too small").click();
+  await page.getByText("Draft saved").waitFor();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.getByRole("button", { name: "Request a viewing" }).click();
+  const modal = page.getByRole("dialog");
+  await modal.getByText("In-person", { exact: true }).click();
+  await modal.getByText(/Palm court apartment/).click();
+  await modal.getByLabel("Arrival").fill("2027-03-12");
+  await modal.getByLabel("Departure").fill("2027-03-15");
+  await modal.getByLabel("morning").first().check();
+  await modal.getByLabel("afternoon").last().check();
+  await modal.locator("textarea").fill("A quiet room please");
+  const fit = async () => {
+    for (const width of [320, 375, 430, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 760 });
+      assert.ok(
+        await modal.evaluate(
+          (el) =>
+            el.scrollWidth <= el.clientWidth &&
+            document.documentElement.scrollWidth <= innerWidth,
+        ),
+        "overflow " + width,
+      );
+    }
+  };
+  await fit();
+  await page.setViewportSize({ width: 320, height: 640 });
+  const receipts: string[] = [];
+  await page.route(api, async (route) => {
+    const response = await route.fetch();
+    receipts.push((await response.json()).receipt.id);
+    if (receipts.length === 1) await route.abort();
+    else await route.fulfill({ response });
+  });
+  await modal.getByText("Send viewing request").click();
+  await modal.getByText("Retry request").waitFor();
+  assert.equal(await modal.getByText("Fictional agent preview").count(), 0);
+  await modal.getByText("Retry request").click();
+  await modal.getByText("In-person viewing requested").waitFor();
+  assert.equal(receipts.length, 2);
+  assert.equal(receipts[0], receipts[1]);
+  const content = await modal.innerText();
+  for (const expected of [
+    "James Wilson · Marrakech viewing trip · 12–15 March 2027",
+    "Terrace apartment",
+    "Garden apartment · Too small",
+    "12 Mar 2027 · morning",
+    "15 Mar 2027 · afternoon",
+    "A quiet room please",
+  ])
+    assert.ok(content.includes(expected), content);
+  assert.doesNotMatch(content, /confirmed|Palm court apartment/i);
+  assert.equal(await modal.locator("a").count(), 0);
+  await fit();
+  await modal.getByText("Back to homes").click();
+  await modal.waitFor({ state: "hidden" });
+});
+
+test("video viewing with dates undecided requests a time without booking it", async (t) => {
+  const { page, button } = await demo(t);
+  await button(0).click();
+  await page.getByText("Draft saved").waitFor();
+  await page.getByRole("button", { name: "Request a viewing" }).click();
+  const modal = page.getByRole("dialog");
+  await modal.getByLabel("Dates undecided").check();
+  await modal.getByText("Send viewing request").click();
+  await modal.getByText("Video viewing requested").waitFor();
+  await modal.getByText("Dates undecided").waitFor();
+  await modal.getByText("Fictional agent preview").waitFor();
+  assert.doesNotMatch(await modal.innerText(), /confirmed/i);
+});
+
+test("a stale viewing form waits for review and preserves availability", async (t) => {
+  const { page, button } = await demo(t);
+  await button(0).click();
+  await page.getByText("Draft saved").waitFor();
+  await page.getByRole("button", { name: "Request a viewing" }).click();
+  const modal = page.getByRole("dialog");
+  await modal.getByLabel("Dates undecided").check();
+  const other = await page.context().newPage();
+  await other.goto(origin + "/demo");
+  await other.getByText("Draft saved").waitFor();
+  await other
+    .getByRole("button", { name: "Save", exact: true })
+    .first()
+    .click();
+  await other.getByText("2 saved · 0 rejected").waitFor();
+  await other.getByText("Draft saved").waitFor();
+  await modal.getByText("Send viewing request").click();
+  await modal.getByText(/Your saved homes changed/).waitFor();
+  assert.ok(await modal.getByLabel("Dates undecided").isChecked());
+  await modal.getByText(/Palm court apartment/).click();
+  await modal.getByText("Send viewing request").click();
+  await modal.getByText("Video viewing requested").waitFor();
+  await modal.getByText(/Palm court apartment/).waitFor();
+});

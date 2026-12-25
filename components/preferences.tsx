@@ -9,9 +9,13 @@ import {
   type Change,
 } from "@/lib/preferences";
 
+import { ViewingDialog } from "./viewing-dialog";
+import type { BuyerCollection } from "@/lib/security/buyer";
+import type { Viewing, Receipt } from "@/lib/viewing";
+
 async function request(
   privateLink: boolean,
-  change?: Change,
+  change?: Change | { action: "request"; viewing: Viewing },
   previous?: Preferences,
 ) {
   const headers = new Headers({ "Content-Type": "application/json" });
@@ -37,7 +41,7 @@ async function request(
     },
   );
   if (!response.ok) throw new Error(String(response.status));
-  return (await response.json()) as Preferences;
+  return (await response.json()) as Preferences & { receipt?: Receipt };
 }
 
 type State = {
@@ -203,7 +207,41 @@ export function usePreferences(privateLink: boolean) {
               : saved.revision
                 ? "Draft saved"
                 : "Changes save automatically");
+  async function submitViewing(viewing: Viewing) {
+    if (!saved || failure || head) throw new Error("409");
+    try {
+      const result = await request(
+        privateLink,
+        { action: "request", viewing },
+        saved,
+      );
+      if (!result.receipt) throw new Error("500");
+      setState({ saved: result, queue: [] });
+      return result.receipt;
+    } catch (error) {
+      if (error instanceof Error) {
+        if (["403", "404"].includes(error.message))
+          setState({ saved, queue: [], failure: "inactive" });
+        if (error.message === "409") {
+          try {
+            const latest = await request(privateLink);
+            if (latest.scope !== saved.scope) throw new Error("403");
+            setState({ saved: latest, queue: [], review: true });
+          } catch (refreshError) {
+            if (
+              refreshError instanceof Error &&
+              ["403", "404"].includes(refreshError.message)
+            )
+              setState({ saved, queue: [], failure: "inactive" });
+            throw refreshError;
+          }
+        }
+      }
+      throw error;
+    }
+  }
   return {
+    submitViewing,
     data,
     update,
     disabled: !data || failure === "inactive",
@@ -343,7 +381,14 @@ export function SaveStatus({ controller: c }: { controller: Controller }) {
   );
 }
 
-export function SendBar({ controller: c }: { controller: Controller }) {
+export function SendBar({
+  controller: c,
+  collection,
+}: {
+  controller: Controller;
+  collection: BuyerCollection;
+}) {
+  const [open, setOpen] = useState(false);
   const homes = c.data?.homes ?? [];
   const saved = homes.filter((h) => h.choice.status === "saved").length;
   const rejected = homes.filter((h) => h.choice.status === "rejected").length;
@@ -358,24 +403,43 @@ export function SendBar({ controller: c }: { controller: Controller }) {
           </strong>
           <SaveStatus controller={c} />
         </div>
-        <button
-          disabled={!c.canSend}
-          className="action flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium sm:w-auto"
-          onClick={() => c.update({ action: "send" })}
-        >
-          {c.data?.sent ? (
-            <>
-              <Check size={17} />
-              Sent
-            </>
-          ) : (
-            <>
-              <Send size={16} />
-              Send my preferences
-            </>
+        <div className="flex w-full gap-2 sm:w-auto">
+          <button
+            disabled={!c.canSend}
+            className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium sm:flex-auto sm:px-4 ${saved ? "border border-line" : "action"}`}
+            onClick={() => c.update({ action: "send" })}
+          >
+            {c.data?.sent ? (
+              <>
+                <Check size={17} />
+                Sent
+              </>
+            ) : (
+              <>
+                <Send size={16} />
+                Send my preferences
+              </>
+            )}
+          </button>
+          {saved > 0 && (
+            <button
+              className="action min-h-11 flex-1 rounded-lg px-2 text-sm font-medium sm:flex-auto sm:px-5"
+              disabled={c.disabled || c.pending || !!c.error}
+              onClick={() => setOpen(true)}
+            >
+              Request a viewing
+            </button>
           )}
-        </button>
+        </div>
       </div>
+      {open && c.data && (
+        <ViewingDialog
+          collection={collection}
+          data={c.data}
+          submit={c.submitViewing}
+          close={() => setOpen(false)}
+        />
+      )}
     </footer>
   );
 }

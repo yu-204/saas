@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { mkdtemp, mkdir, writeFile, symlink, rm } from "node:fs/promises";
@@ -125,7 +126,9 @@ test("production private-link route enforces access, privacy headers and generic
       "access_token_hash",
     ])
       assert.ok(!text.includes(hidden));
-    return JSON.parse(text) as import("../lib/preferences").Preferences;
+    return JSON.parse(text) as import("../lib/preferences").Preferences & {
+      receipt?: import("../lib/viewing").Receipt;
+    };
   }
   const a = await preferences(active, 200);
   const b = await preferences(replacement, 200);
@@ -159,6 +162,17 @@ test("production private-link route enforces access, privacy headers and generic
   assert.equal(saved.homes[0].choice.status, "saved");
   await preferences(active, 409, draft);
   const send = { action: "send", revision: 1, scope: a.scope };
+  const viewing = {
+    kind: "video",
+    selected: [draft.id],
+    key: randomUUID(),
+    undecided: true,
+    arrival: null,
+    departure: null,
+    slots: [],
+    note: "",
+  };
+  const request = { ...send, action: "request", viewing };
   for (const fields of [
     { expires_at: new Date(0).toISOString() },
     { revoked_at: new Date().toISOString() },
@@ -170,11 +184,43 @@ test("production private-link route enforces access, privacy headers and generic
       choice: { status: "neutral" },
     });
     await preferences(active, 403, send);
+    await preferences(active, 403, request);
     await preferences(active, 403);
     assert.deepEqual(await preferences(replacement, 200), b);
   }
   await links();
   assert.deepEqual(await preferences(active, 200), saved);
+  await preferences(active, 404, { ...request, scope: b.scope });
+  await preferences(active, 400, {
+    ...request,
+    viewing: { ...viewing, selected: [b.homes[0].id] },
+  });
+  await preferences(active, 400, {
+    ...request,
+    viewing: { ...viewing, selected: [a.homes[1].id] },
+  });
+  await preferences(active, 400, {
+    ...request,
+    viewing: { ...viewing, undecided: false },
+  });
+  await preferences(active, 400, {
+    ...request,
+    viewing: {
+      ...viewing,
+      undecided: false,
+      arrival: "2027-03-15",
+      departure: "2027-03-12",
+      slots: [{ day: "2027-03-15", period: "morning" }],
+    },
+  });
+  await preferences(active, 409, { ...request, revision: 0 });
+  const [one, two] = await Promise.all([
+    preferences(active, 200, request),
+    preferences(active, 200, request),
+  ]);
+  assert.ok(one.receipt?.id);
+  assert.equal(one.receipt.preview, undefined);
+  assert.deepEqual(one.receipt, two.receipt);
   const sent = await preferences(active, 200, send);
   assert.ok(sent.sent);
   assert.deepEqual(await preferences(active, 200, send), sent);
@@ -221,6 +267,48 @@ test("production private-link route enforces access, privacy headers and generic
   assert.ok(!(await broken.text()).includes(dir));
   await links();
   assert.deepEqual(await preferences(replacement, 200), b);
+  const otherId = b.homes[0].id;
+  await preferences(replacement, 200, {
+    ...draft,
+    scope: b.scope,
+    id: otherId,
+  });
+  const other = {
+    ...request,
+    scope: b.scope,
+    viewing: { ...viewing, selected: [otherId] },
+  };
+  await db.exec("alter table request_properties rename to offline_snapshot");
+  await preferences(replacement, 500, other);
+  assert.equal(
+    (
+      await db.query("select id from viewing_requests where collection_id=$1", [
+        b.scope,
+      ])
+    ).rows.length,
+    0,
+  );
+  await db.exec("alter table offline_snapshot rename to request_properties");
+  const three = await preferences(replacement, 200, other);
+  assert.ok(three.receipt?.id);
+  assert.notEqual(one.receipt.id, three.receipt.id);
+  assert.deepEqual(
+    (await preferences(replacement, 200, other)).receipt,
+    three.receipt,
+  );
+  assert.deepEqual(
+    (await preferences(active, 200, request)).receipt,
+    one.receipt,
+  );
+  assert.equal(
+    (
+      await db.query(
+        "select id from viewing_requests where collection_id=$1 and request_type='video'",
+        [a.scope],
+      )
+    ).rows.length,
+    1,
+  );
   await save({ access_token_hash: hashToken(replacement) });
   await preferences(active, 404, { ...draft, revision: 2 });
 });

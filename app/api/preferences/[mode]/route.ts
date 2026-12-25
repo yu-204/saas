@@ -43,7 +43,7 @@ async function handle(
     )
       return fail(415);
     const text = await request.text();
-    if (text.length > 1024) return fail(413);
+    if (text.length > 8192) return fail(413);
     try {
       body = JSON.parse(text);
     } catch {

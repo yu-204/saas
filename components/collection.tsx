@@ -271,7 +271,7 @@ export function Collection({
           ))}
         </div>
       </main>
-      <SendBar controller={preferences} />
+      <SendBar controller={preferences} collection={d} />
       <dialog
         className="buyer fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none"
         ref={dialog}

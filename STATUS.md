@@ -4,7 +4,7 @@ Current Phase: Phase 1 — 7-Day Validation Build
 
 Current Day: Day 4 on day-4 from accepted main 3849640. Independent review pending.
 
-Development Hours Used: approximately 0.60 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, Day 3 about 14 minutes including corrections, 24 h 24 min remaining)
+Development Hours Used: approximately 0.77 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, Day 3 about 14 minutes including corrections, Day 4 about 10 minutes, 24 h 14 min remaining)
 
 Cash Spent: £0 / £200
 
@@ -30,6 +30,7 @@ Sprint Progress
   - [x] W2 before Day 4 — Snapshot title, location, price and currency. Test that submitted fields stay immutable except status and email_sent_at.
   - [x] W4 before Day 4 — Scope idempotency keys and retries to the collection. Update the architecture and test isolation across collections.
   - [x] W5 before viewing requests — Test Zod and database rejection of inconsistent dates, request types and undecided flags.
+  - [x] F12–F14 implemented with a fictional preview only on /demo. Independent Day 4 review pending.
 
 - [ ] Day 5 (4h): Private administration (agency branding, manual property entry, duplication, private links, agent summaries)
   - [ ] Derive agency scope for all admin reads and writes from verified sessions or server-checked records. Keep founder permissions separate. Agency login waits until after Day 7.
@@ -46,6 +47,7 @@ Sprint Progress
 - [ ] **Before hosting, W20** — Create a demo record only on the first choice, remove expired records and enforce shared rate limits using a platform-verified client address. Test fresh visits and spoofed forwarding headers.
 
 - [ ] Day 7 (3h): Testing, deployment (Supabase + Vercel Pro), pricing/pilot pages, 60s demo video
+  - [ ] Connect the demo receipt to the founding pilot CTA when the pricing and pilot routes exist. Replace the embedded driver with hosted PostgreSQL and rerun isolation and transaction tests before deployment.
 
 - [ ] **After Day 7, before the first pilot, F24** — One founder-created login per agency. Restrict properties, collections, links and summaries to that agency. Independently test isolation including changed IDs and duplication, deny F02 changes, and enforce disabling on the next request. No pilot starts before independent approval. See PRODUCT.md v1.3.
 
@@ -77,3 +79,12 @@ F09–F11 implemented on day-3. Browser Back now closes details and restores the
 - Migration 0002 validates feedback only. Migration 0001 remains untouched. W5 request validation remains for Day 4. W7 remains scheduled for the database adapter. This build extends the local file fixture only.
 - Typecheck, lint, production build, 11 tests, production HTTP integration and both browser tests passed. See REVIEW.md for retest evidence and README.md for local limitations.
 - No Day 4 implementation, deployment or merge. Stop for independent review.
+
+## Day 4 handover
+
+Day 3 was accepted and merged. Day 4 is implemented on day-4 and awaits independent review. The first commit a8bfaa5 covers W18 and W7. Pending edits follow in 0cf10ec, then request integrity in a0e0265. Earlier milestones above are historical.
+
+- Local PGlite applies migrations 0001–0004 and persists under .local/postgres. Day 3 JSON test data is left untouched. Use one local server and only fictional data. See README.md for the workflow.
+- Save homes, then choose Request a viewing. Video and in-person requests commit selected homes, feedback snapshots and availability before the receipt. Only /demo shows the fictional preview. Pilot pricing is plain text until Day 7.
+- Typecheck, lint, production build, 14 unit/database tests, production HTTP integration, 14 browser tests and a separate server restart check passed. See REVIEW.md for evidence.
+- No email, operational summary, administration, hosting or merge. Keep W3, W14, W20 and the other scheduled checks at their existing milestones.

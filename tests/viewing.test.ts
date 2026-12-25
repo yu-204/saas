@@ -123,3 +123,15 @@ test("PostgreSQL rejects invalid requests and protects historical submissions pe
   ])
     await assert.rejects(db.exec(sql), { code: "23514" });
 });
+
+test("Casablanca changes calendar offset during Ramadan", async () => {
+  const { destinationDay } = await import("../lib/viewing");
+  assert.equal(
+    destinationDay("Africa/Casablanca", new Date("2026-03-15T23:30:00Z")),
+    "2026-03-15",
+  );
+  assert.equal(
+    destinationDay("Africa/Casablanca", new Date("2026-06-15T23:30:00Z")),
+    "2026-06-16",
+  );
+});
