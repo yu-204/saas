@@ -22,4 +22,12 @@ Read STATUS.md, REVIEW.md and the project Markdown before work. Follow the locke
 
 This continuity note summarises available instructions. The original Viewfolio AGENTS.md was absent from the supplied excerpt. Reconcile when available.
 
-Find sprint briefs in docs/briefs/, market research in docs/research/ and architecture in docs/engineering/. Keep STATUS.md and REVIEW.md at the root. After completing and verifying project work, commit the relevant files and push to yu-204/saas on GitHub unless the user directs otherwise. Check the remote first, preserve others’ changes, avoid force pushes and confirm the remote commit. Exclude credentials, private links, local data and build caches.
+Find sprint briefs in docs/briefs/, market research in docs/research/ and architecture in docs/engineering/. Keep STATUS.md and REVIEW.md at the root.
+
+## Daily branches and independent review
+
+1. Fetch the latest main from yu-204/saas. Create each day's branch from reviewed main using `day-N` (for example, `day-2`). Resume an existing day's branch if present. Never commit or push daily work directly to main.
+2. Check blockers before implementation. For B1, wait for the owner's locked PRODUCT.md in Git, reconcile the six demo listings against it and submit the evidence for independent retest before starting Day 2.
+3. Verify changes, update STATUS.md and append evidence in a separate Codex section in REVIEW.md. Preserve independent findings verbatim. Only the independent reviewer can close them after retest.
+4. Commit and push only the day's branch, confirm the remote commit and stop for independent review. Address review feedback on the same branch. Merge into main only after independent approval of the latest changes and resolution of blocking findings. A Codex self-review cannot authorise a merge.
+5. Preserve others’ work. Avoid force pushes. Exclude credentials, private links, local data and build caches.

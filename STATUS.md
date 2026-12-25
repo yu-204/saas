@@ -12,12 +12,21 @@ Sprint Progress
 - [x] Day 1 (3h): Foundation, schema, design tokens, seeded Alicante collection shell
 
 - [ ] Day 2 (4h): Buyer experience (collection feed, full-screen details, mobile nav)
+  - [ ] B1 blocks implementation. Obtain the locked PRODUCT.md in Git, reconcile all six listings and await independent retest.
+  - [ ] W1 — Serve responsive compressed images per property, lazy-load below the fold and verify sub-5-second loading at 1.6 Mbps and 150 ms latency before outreach.
+  - [ ] W6 — Automate real private-link HTTP tests for active and denied links, headers and response content.
 
 - [ ] Day 3 (4h): Buyer interaction (save, reject + optional reasons, undo, persist, explicit submit)
+  - [ ] W5 before feedback work — Validate rejection reasons and status combinations in Zod and PostgreSQL with negative tests.
+  - [ ] W7 checkpoint — When the database adapter is added, return generic 5xx responses for storage faults and log without tokens. Test corrupted storage separately from missing links. The adapter milestone determines the deadline, even if it moves.
 
 - [ ] Day 4 (4h): Viewing requests (video/in-person, optional dates, local time, confirmation + two-sided demo payoff)
+  - [ ] W2 before Day 4 — Snapshot title, location, price and currency. Test that submitted fields stay immutable except status and email_sent_at.
+  - [ ] W4 before Day 4 — Scope idempotency keys and retries to the collection. Update the architecture and test isolation across collections.
+  - [ ] W5 before viewing requests — Test Zod and database rejection of inconsistent dates, request types and undecided flags.
 
 - [ ] Day 5 (4h): Private administration (agency branding, manual property entry, duplication, private links, agent summaries)
+  - [ ] W3 before Day 5 — Document and test whole-collection erasure and property withdrawal while preserving submitted requests on withdrawal.
 
 - [ ] Day 6 (3h): Operational readiness (email notifications, expiry/revocation, WhatsApp share, EN/ES/FR i18n, security verification)
 
@@ -25,7 +34,7 @@ Sprint Progress
 
 ## Day 1 handover
 
-Local foundation implemented and self-reviewed. Stopped before Day 2. No deployment or real buyer data. No independent Claude review yet.
+Local foundation implemented and self-reviewed. Stopped before Day 2. No deployment or real buyer data. Independent review accepted Day 1 code. B1 remains open. See [review](REVIEW.md).
 
 - Added Next.js App Router, strict TypeScript, Tailwind, local fonts, UI primitives, package lock and project configuration. See README.md for commands.
 - Added app routes, components, local artwork in public/, buyer fixtures in lib/database/, guards and DTO in lib/security/, scripts/link.ts, the seven-table Supabase migration, tests and three screenshots in docs/demo/.

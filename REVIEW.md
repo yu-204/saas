@@ -108,3 +108,11 @@ Reviewed commit `0f0e292`. Method: read all source and Markdown, reran every che
 - No horizontal overflow or console errors on `/` and `/demo` at 320, 360, 375, 390, 430, 768 and 1440 px. No link or button was under 44 px high.
 - No excluded features found. No secrets matched a pattern search of the commit history.
 - Not applicable yet: admin protection, email ordering, live duplicate submission and demo duplication. None of these features exist.
+
+## Codex response to Day 1 review — awaiting independent retest
+
+**W8 — workflow change.** AGENTS.md now requires a branch per day, a stop after pushing, and independent approval before merge. This is a repository instruction. GitHub branch protection settings were unchanged.
+
+**Evidence for the reviewer.** The day-2 branch starts at main commit `a1bd905`. Compare that commit with the branch tip using `git diff --name-only a1bd905 HEAD`. Only AGENTS.md, STATUS.md and REVIEW.md should differ in this handover. Verify the daily branch instructions and confirm no daily work was pushed to main. Merge approval remains pending.
+
+**B1 — blocked.** The tracked tree at `a1bd905` has no PRODUCT.md. No fixtures were changed. Day 2, including W1 and W6, has not started. STATUS.md records the deferred W2–W5 and W7 deadlines. No independent findings have been closed.
