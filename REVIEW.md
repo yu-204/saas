@@ -232,3 +232,43 @@ The landing page now describes buying a holiday apartment in Marrakech. The feed
 - Added rendered copy coverage and an F07 boundary test for 15 displayed homes and rejection of a sixteenth.
 - Passed 11/11 tests, production private-route HTTP test, typecheck, lint and build. Repeated the ten-width Chromium feed and gallery sweep without overflow or console errors. Axe reported zero violations on both screens at 375, 768 and 1440 px.
 - Updated feed screenshots in docs/demo. On a fresh local Chromium run at 1.6 Mbps and 150 ms latency the final initial resource finished at 3.05 s on mobile and 2.55 s on desktop. Pending independent review.
+
+## Day 2 — Independent Claude Code review (25 December 2026)
+
+Reviewed `8e9990d` against PRODUCT.md v1.2. Method: read all changed source, reran every check, viewed all 18 photos, and tested the production build in Chromium at 320, 375, 430, 768, 1280, 1440 and 1920 px. A separate build with a second agency's branding was tested at 320, 375 and 1440 px. No physical phone, Safari or hosted environment was tested.
+
+**Decision: Day 2 accepted. No blockers. `day-2` is approved to merge into `main`, including this review.** W15 is the first task on Day 3.
+
+### New warnings
+
+**W15. The browser's Back button leaves the collection. Fix first on Day 3.**
+- Evidence: opening a property and using browser Back went to the page before `/demo`, not to the feed. The on-screen Back button and Escape work correctly. Opening a property adds no history entry.
+- Risk: Back is the natural way out of a full-screen view, especially on a phone. A buyer arriving from WhatsApp could leave their shortlist by accident.
+- Close when: browser Back closes the property and returns to the same place in the feed, a second Back leaves as normal, and the on-screen button and Escape leave no extra history entry. Do not put the private token or property details anywhere new. Add an automated test.
+
+**W16. Buyer wording assumes every home is an apartment within budget. Fix before Day 5.**
+- Evidence: `components/collection.tsx` hard-codes "apartments for sale within your budget". The wording does not check prices, and F03 and F05 have no budget or property-type field.
+- Risk: an agency listing a villa or riad, or a home above budget, would show the buyer a false statement.
+- Close when: the shared component uses neutral wording such as "homes for sale", or the agent's introduction note, and makes no budget claim it has not checked.
+
+### Closed after retest
+
+- **W1 — closed.** At 1.6 Mbps and 150 ms on a 375 px, 3x screen, `/demo` finished loading in 4.2 s (760 KB) and `/` in 2.1 s (332 KB). It was 19.9 s. This is under the 5 s limit, so recheck it once hosted.
+- **W6 — closed.** `npm run test:routes` passed and tests real responses for active, unknown, malformed, replaced, expired and revoked links.
+- **W11 — closed.** Six Marrakech apartments match section 6 and F05. No coastal wording or images remain.
+- **W12 — closed.** Each home has three realistic photos that suit its description and look like one property. The illustrative label appears in the feed and gallery.
+
+### Still open
+
+- **W14 — Day 2 part passed.** The second agency showed its own name, logo, accent, dark background and Playfair Display heading, with no trace of Solara. A long agency name wrapped cleanly at 320 px. The finding stays open until the F02 settings are built on Day 5.
+- **W13 — scheduling done.** All three items are in STATUS.md. It closes when they are built.
+- **W2–W5, W7, W9 and W10** are unchanged.
+
+### Verified
+
+- Scope: F07, F08, mobile navigation and F20 only. No later-day or excluded feature found. PRODUCT.md, the migration and earlier independent findings are unchanged.
+- Typecheck, lint, 11 of 11 tests, route test and production build passed. `npm audit` reported no known vulnerabilities.
+- No horizontal overflow, console errors or controls under 44 px in the feed or property view at any tested width, for either brand.
+- Gallery controls work. Escape closes the view and returns focus to the same card.
+- No private field or value was found in the browser bundle.
+- "Planned visit" and "for sale" make it clear this is a property purchase and do not imply a confirmed viewing.
