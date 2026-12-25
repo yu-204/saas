@@ -1,4 +1,4 @@
-# PRODUCT.md — Viewfolio Locked Validation Specification (v1.0)
+# PRODUCT.md — Viewfolio Locked Validation Specification (v1.1)
 
 **Product Name:** Viewfolio (Provisional)  
 **Tagline:** *From shortlist to viewing.*  
@@ -57,7 +57,7 @@
 
 ## 3. Critical Demo Flow: Two-Sided Payoff (Public Demo `/demo`)
 Immediately after a prospect submits a fictional viewing request in `/demo`, display the **fictional agent-side payoff** on the confirmation screen (clearly labelled as a fictional preview; real operational summaries remain authenticated):
-- Shows buyer reference (`James Wilson · Alicante viewing trip · 12–15 March 2027`), selected properties, availability slots, and rejection reasons.
+- Shows buyer reference (`James Wilson · Marrakech viewing trip · 12–15 March 2027`), selected properties, availability slots, and rejection reasons.
 - Direct CTA to `/pricing` / `/pilot` ("Request your founding pilot — £99 / €119").
 
 ---
@@ -74,6 +74,11 @@ Immediately after a prospect submits a fictional viewing request in `/demo`, dis
 ---
 
 ## 6. Default Seed Demo (Day 1)
-- **Agency:** Solara Homes (Alicante, Spain; Agent: Alex; Brand Colour: `#163D34`).
+- **Agency:** Solara Homes (Marrakech, Morocco; Agent: Alex; Brand Colour: `#163D34`).
 - **Buyer:** James (British buyer, €250,000 budget, 2+ bed holiday apartment, travelling 12–15 March 2027).
-- **Inventory:** 6 realistic fictional Alicante properties (Playa de San Juan, El Campello, Alicante Centro, Albufereta, Cabo de las Huertas, San Juan Pueblo).
+- **Inventory:** 6 realistic fictional Marrakech properties (Guéliz, Hivernage, Agdal, Palmeraie, Targa, Route de l'Ourika).
+
+---
+
+## 7. Change Record
+- **v1.1 (25 December 2026):** Owner moved the seed demo from Alicante to Marrakech. Only sections 3 and 6 changed. The six Marrakech areas were proposed by the independent reviewer. Feature scope and exclusions are unchanged.

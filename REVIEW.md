@@ -165,3 +165,23 @@ No Day 1 feature falls outside `PRODUCT.md`, and nothing on its excluded list wa
 
 - Terracotta is specified for warnings but is used decoratively in the header, the demo badge and the location pin.
 - Prices are bold rather than semibold, and several text greens are outside the palette.
+
+## Independent Claude Code review — demo moved to Marrakech (25 December 2026)
+
+**Owner decision:** the seed demo is now Marrakech instead of Alicante. `PRODUCT.md` is v1.1 and overrides the Alicante details in DAY1.md, DAY1_REQUEST.md and MARKET_RESEARCH.md. This is a content change only. No feature was added or removed, and Day 2 is still approved to start.
+
+**Also decided:** generated photos labelled as illustrative are approved for the fictional demo. Photos from a real agency's website must not be used without its written permission. No permission is on record.
+
+### W11 and W12 — replaced closing conditions
+
+- Six apartments, one in each area listed in section 6, each with at least two bedrooms, at or below €250,000, in euros. Each has three features and a description, plus an agent note where useful.
+- No sea views, beaches or coastal wording. Rename "Bay apartment". "Parkside flat" and the other titles may stay.
+- Replace `public/alicante.png` and `public/coast.svg`. They show the sea and Alicante. Each gallery must match its listing and look like one home.
+- Show "Fictional listings · Illustrative images" in the feed and the full-screen gallery.
+- Use `Africa/Casablanca` for local times. Never hard-code a UTC offset, because Morocco has changed its clocks around Ramadan, which falls shortly before the demo trip.
+- Update the landing page, collection introduction, README, tests and screenshots. Regenerate or remove `docs/demo/Viewfolio.html`. Leave the historical briefs unchanged.
+- Read the destination from data instead of hard-coding it in components.
+
+### New owner decision
+
+4. **Pilot price for Morocco.** `PRODUCT.md` sets £99 for the UK and €119 for Spain, but nothing for Marrakech. Needed before Marrakech outreach and the Day 7 pricing page.
