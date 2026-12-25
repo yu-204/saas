@@ -398,3 +398,7 @@ Retested `42dafcf` after reading the full change, rerunning every check and repe
 ### W18 and W7
 
 The production route suite ran against a temporary disk-backed PGlite database. It verified distinct memberships, stale revisions, revoked and expired links, two retained shortlist revisions with different choices and no duplicate on retry. Database revocation also denied the private page. Renaming feedback and corrupting the manifest produced generic 500s with token-free server errors. Missing links still returned 404. Typecheck, lint and build passed. Local development starts with fresh fictional collections, leaving Day 3 JSON test files untouched.
+
+### W21
+
+All 11 Chromium tests passed after allowing time for first-run embedded database initialisation. One test closes a tab during delayed writes and opens a new tab in that browser. Three choices reached PostgreSQL, survived refresh and left no pending entries. Send was not replayed. Another test checks the count on denial. Browser storage contains only scope and membership UUIDs, edit versions and choices. If storage is blocked the UI warns to keep the page open.

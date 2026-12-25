@@ -25,6 +25,7 @@ Sprint Progress
 
 - [ ] Day 4 (4h): Viewing requests (video/in-person, optional dates, local time, confirmation + two-sided demo payoff)
   - [x] **First, W18 and W7.** Build the PostgreSQL adapter against existing migrations and test locally in PGlite. Scope every query to the collection and use transactions for revision checks. Test missing links separately from storage faults. Return generic 5xx errors and log faults without tokens. Document in ARCHITECTURE.md how each explicit preference submission becomes a retained `shortlist_only` request.
+  - [x] W21 — Restore pending choices by collection after a quick exit and discard pending counts on denial.
   - [ ] F17 through W2 — Test that updating a property or marking it unavailable preserves historical preferences.
   - [ ] W2 before Day 4 — Snapshot title, location, price and currency. Test that submitted fields stay immutable except status and email_sent_at.
   - [ ] W4 before Day 4 — Scope idempotency keys and retries to the collection. Update the architecture and test isolation across collections.

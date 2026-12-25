@@ -13,7 +13,7 @@ test("Back restores the feed position and all close actions consume just one his
   for (const method of ["browser", "button", "escape"]) {
     await page.goto(origin + "/");
     await page.getByRole("link", { name: /buyer demo/i }).click();
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 15000 });
     const card = page.getByRole("button", { name: "View Parkside flat" });
     await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
     const y = await page.evaluate(() => scrollY);
@@ -286,7 +286,44 @@ test("access denial stops editing even with unsaved changes", async (t) => {
   });
   await button(0).click();
   await page.getByText(/Link inactive/).waitFor();
+  await page.getByText("0 saved · 0 rejected").waitFor();
   assert.ok(await button(1).isDisabled());
   assert.ok(await send.isDisabled());
   assert.equal(await page.getByRole("button", { name: "Retry" }).count(), 0);
+});
+
+test("closing with three pending edits restores only draft choices and clears browser storage", async (t) => {
+  const { page, button, send } = await demo(t);
+  await page.route(api, async (route) => {
+    await new Promise((r) => setTimeout(r, 600));
+    await route.abort().catch(() => {});
+  });
+  for (const i of [0, 1, 2]) await button(i).click();
+  await send.click();
+  const pending = await page.evaluate(() =>
+    Object.entries(localStorage).filter(([k]) => k.startsWith("vf:pending:")),
+  );
+  assert.equal(pending.length, 3);
+  for (const [k, v] of pending) {
+    assert.match(k, /^vf:pending:[a-f0-9-]{36}:[a-f0-9-]{36}$/);
+    assert.deepEqual(JSON.parse(v).choice, { status: "saved" });
+  }
+  const context = page.context();
+  await page.close();
+  const next = await context.newPage();
+  next.setDefaultTimeout(5000);
+  await next.goto(origin + "/demo");
+  await next.getByText("3 saved · 0 rejected").waitFor();
+  await next.getByText("Draft saved").waitFor();
+  assert.equal(
+    await next.evaluate(
+      () =>
+        Object.keys(localStorage).filter((k) => k.startsWith("vf:pending:"))
+          .length,
+    ),
+    0,
+  );
+  await next.reload();
+  await next.getByText("3 saved · 0 rejected").waitFor();
+  await next.getByText("Draft saved").waitFor();
 });

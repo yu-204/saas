@@ -1,4 +1,5 @@
 "use client";
+import { remember, forget, restore } from "@/lib/pending";
 import { useEffect, useState, useRef } from "react";
 import { Heart, X, Undo2, Check, Send } from "lucide-react";
 import {
@@ -98,6 +99,7 @@ export function usePreferences(privateLink: boolean) {
   const [state, setState] = useState<State>({ queue: [] });
   const { saved, queue, failure, review } = state;
   const head = queue[0];
+  const [volatile, setVolatile] = useState(false);
   // Only the head can write. Appending more choices leaves this effect
   // running, so each request uses its predecessor's confirmed revision.
   useEffect(() => {
@@ -105,16 +107,20 @@ export function usePreferences(privateLink: boolean) {
     let active = true;
     sync(privateLink, saved, head)
       .then((result) => {
-        if (active)
-          setState((current) => ({
-            ...result,
-            queue: head ? current.queue.slice(1) : current.queue,
-          }));
+        if (!active) return;
+        if (head?.action === "draft") forget(result.saved.scope, head);
+        const recovered = head ? [] : restore(result.saved);
+        setState((current) => ({
+          ...result,
+          queue: head ? current.queue.slice(1) : recovered,
+        }));
       })
       .catch((error) => {
         if (!active) return;
         const inactive =
           error instanceof Error && ["403", "404"].includes(error.message);
+        if (inactive && saved)
+          for (const draft of restore(saved)) forget(saved.scope, draft);
         setState((current) => {
           // A failed save cancels the submission, never the edits. If a new
           // edit followed Send, retry the draft and require a fresh Send.
@@ -123,7 +129,7 @@ export function usePreferences(privateLink: boolean) {
           );
           return {
             saved: current.saved,
-            queue: drafts,
+            queue: inactive ? [] : drafts,
             failure: inactive
               ? "inactive"
               : !head
@@ -140,6 +146,13 @@ export function usePreferences(privateLink: boolean) {
   }, [privateLink, saved, head, failure]);
 
   function update(change: Change) {
+    if (
+      saved &&
+      failure !== "inactive" &&
+      change.action === "draft" &&
+      !remember(saved.scope, change)
+    )
+      setVolatile(true);
     setState((current) => {
       if (!current.saved || current.failure === "inactive") return current;
       if (
@@ -180,7 +193,9 @@ export function usePreferences(privateLink: boolean) {
       : head?.action === "send"
         ? "Sending…"
         : head
-          ? "Saving…"
+          ? volatile
+            ? "Saving… Keep this page open."
+            : "Saving…"
           : review
             ? "Changes from another tab. Review before sending."
             : saved.sent
