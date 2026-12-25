@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@theme {
+  --color-forest: #163d34;
+  --color-ivory: #f8f8f5;
+  --color-charcoal: #202522;
+  --color-secondary: #68716d;
+  --color-sage: #e8f0eb;
+  --color-line: #e5e7e4;
+  --color-clay: #b85c47;
+  --font-sans: "Inter Variable", Arial, sans-serif;
+  --font-heading: "DM Sans Variable", Arial, sans-serif;
+}
+body {
+  @apply bg-ivory text-charcoal antialiased;
+}
+h1,
+h2,
+h3 {
+  @apply font-heading text-forest tracking-tight font-semibold;
+}
+.wrap {
+  @apply mx-auto w-[91%] max-w-[1180px];
+}
+.intro {
+  background: #e8f0eb;
+}
+@media (min-width: 960px) {
+  .intro {
+    background: #e8f0eb url(/coast.svg) right bottom / auto 100% no-repeat;
+  }
+}
+.spec svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.65;
+  color: #486259;
+}

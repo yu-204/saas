@@ -1,0 +1,20 @@
+import type { NextConfig } from "next";
+const config: NextConfig = {
+  experimental: { authInterrupts: true },
+  devIndicators: false,
+  logging: { incomingRequests: false },
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/c/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
+    ];
+  },
+};
+export default config;
