@@ -25,6 +25,7 @@ async function request(
       cache: "no-store",
       method: change ? "POST" : "GET",
       keepalive: !!change,
+      signal: AbortSignal.timeout(15000),
       body:
         change &&
         JSON.stringify({
@@ -38,62 +39,169 @@ async function request(
   return (await response.json()) as Preferences;
 }
 
-export function usePreferences(privateLink: boolean) {
-  const [data, setData] = useState<Preferences>();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+type State = {
+  saved?: Preferences;
+  queue: Change[];
+  failure?: "load" | "draft" | "send" | "inactive";
+  review?: boolean;
+};
 
-  useEffect(() => {
-    let current = true;
-    request(privateLink)
-      .then((result) => {
-        if (current) setData(result);
-      })
-      .catch(() => {
-        if (current) setError("Couldn’t load choices. Refresh to retry.");
-      });
-    return () => {
-      current = false;
+// Reapply pending taps over the last acknowledged version. Older responses
+// must never erase edits made while the request was in flight.
+function preview(saved: Preferences, queue: Change[]): Preferences {
+  if (!queue.length) return saved;
+  const homes = saved.homes.slice();
+  for (const change of queue) {
+    if (change.action !== "draft") continue;
+    const index = homes.findIndex((home) => home.id === change.id);
+    const old = homes[index];
+    if (!old) continue;
+    homes[index] = {
+      id: old.id,
+      choice: change.choice,
+      restoreSaved:
+        change.choice.status === "rejected" &&
+        (old.choice.status === "saved" || old.restoreSaved),
     };
-  }, [privateLink]);
-  async function update(change: Change) {
-    if (!data || busy) return false;
-    setBusy(true);
+  }
+  return { ...saved, sent: false, homes };
+}
+
+async function sync(
+  privateLink: boolean,
+  saved?: Preferences,
+  change?: Change,
+) {
+  let base = saved;
+  for (let attempt = 0; ; attempt++) {
     try {
-      const next = await request(privateLink, change, data);
-      setData(next);
-      return true;
-    } catch (e) {
-      const status = e instanceof Error ? e.message : "";
-      setError(
-        status === "409"
-          ? "Choices changed elsewhere. Refresh to continue."
-          : status === "403" || status === "404"
-            ? "Link inactive. Refresh or ask for a new link."
-            : "Couldn’t save. Refresh to check your choices.",
-      );
-      return false;
-    } finally {
-      setBusy(false);
+      return { saved: await request(privateLink, change, base), review: false };
+    } catch (error) {
+      if (
+        !(error instanceof Error) ||
+        error.message !== "409" ||
+        !change ||
+        attempt >= 3
+      )
+        throw error;
+      base = await request(privateLink);
+      if (base.scope !== saved?.scope) throw new Error("403");
+      // Never submit a version the buyer has not seen.
+      if (change.action === "send") return { saved: base, review: true };
+      if (!base.homes.some((home) => home.id === change.id))
+        throw new Error("404");
     }
   }
+}
+
+export function usePreferences(privateLink: boolean) {
+  const [state, setState] = useState<State>({ queue: [] });
+  const { saved, queue, failure, review } = state;
+  const head = queue[0];
+  // Only the head can write. Appending more choices leaves this effect
+  // running, so each request uses its predecessor's confirmed revision.
+  useEffect(() => {
+    if (failure || (saved && !head)) return;
+    let active = true;
+    sync(privateLink, saved, head)
+      .then((result) => {
+        if (active)
+          setState((current) => ({
+            ...result,
+            queue: head ? current.queue.slice(1) : current.queue,
+          }));
+      })
+      .catch((error) => {
+        if (!active) return;
+        const inactive =
+          error instanceof Error && ["403", "404"].includes(error.message);
+        setState((current) => {
+          // A failed save cancels the submission, never the edits. If a new
+          // edit followed Send, retry the draft and require a fresh Send.
+          const drafts = current.queue.filter(
+            (change) => change.action === "draft",
+          );
+          return {
+            saved: current.saved,
+            queue: drafts,
+            failure: inactive
+              ? "inactive"
+              : !head
+                ? "load"
+                : drafts.length
+                  ? "draft"
+                  : "send",
+          };
+        });
+      });
+    return () => {
+      active = false;
+    };
+  }, [privateLink, saved, head, failure]);
+
+  function update(change: Change) {
+    setState((current) => {
+      if (!current.saved || current.failure === "inactive") return current;
+      if (
+        change.action === "send" &&
+        (current.failure ||
+          current.queue.some((item) => item.action === "send"))
+      )
+        return current;
+      return {
+        ...current,
+        review: false,
+        failure: current.failure === "send" ? undefined : current.failure,
+        queue: [...current.queue, change],
+      };
+    });
+  }
+  function retry() {
+    setState((current) => {
+      if (!current.failure || current.failure === "inactive") return current;
+      if (current.failure === "send")
+        return { ...current, failure: undefined, queue: [{ action: "send" }] };
+      return { ...current, failure: undefined };
+    });
+  }
+  const data = saved && preview(saved, queue);
+  const sending = queue.some((item) => item.action === "send");
+  const errors = {
+    inactive: "Link inactive. Ask for a new link.",
+    load: "Couldn’t load your choices.",
+    draft: "Changes not saved. Keep this page open.",
+    send: "Couldn’t confirm submission.",
+  };
+  const error = failure && errors[failure];
   const message =
     error ||
-    (busy
-      ? "Saving…"
-      : !data
-        ? "Loading choices…"
-        : data.sent
-          ? "Preferences sent"
-          : data.revision
-            ? "Draft saved"
-            : "Changes save automatically");
+    (!saved
+      ? "Loading choices…"
+      : head?.action === "send"
+        ? "Sending…"
+        : head
+          ? "Saving…"
+          : review
+            ? "Changes from another tab. Review before sending."
+            : saved.sent
+              ? "Preferences sent"
+              : saved.revision
+                ? "Draft saved"
+                : "Changes save automatically");
   return {
     data,
     update,
-    disabled: !data || busy || !!error,
+    disabled: !data || failure === "inactive",
     message,
     error,
+    retry: failure && failure !== "inactive" ? retry : undefined,
+    pending: !!head,
+    canSend:
+      !!data &&
+      !failure &&
+      !sending &&
+      !data.sent &&
+      (!!data.revision || !!head),
   };
 }
 type Controller = ReturnType<typeof usePreferences>;
@@ -106,7 +214,18 @@ export function Choices({
   index: number;
 }) {
   const [asking, setAsking] = useState(false);
+  const controls = useRef<HTMLDivElement>(null);
+  const focusNext = useRef<"first" | "last" | null>(null);
   const reasonsPanel = useRef<HTMLFieldSetElement>(null);
+  useEffect(() => {
+    if (focusNext.current && !asking) {
+      const buttons = controls.current?.querySelectorAll("button");
+      buttons?.[focusNext.current === "first" ? 0 : buttons.length - 1]?.focus({
+        preventScroll: true,
+      });
+      focusNext.current = null;
+    }
+  });
   useEffect(() => {
     if (asking) {
       reasonsPanel.current?.scrollIntoView({ block: "nearest" });
@@ -118,15 +237,14 @@ export function Choices({
   const home = c.data?.homes[index];
   const choice = home?.choice;
   const saved = choice?.status === "saved";
-  async function choose(next: Choice) {
-    if (
-      home &&
-      (await c.update({ action: "draft", id: home.id, choice: next }))
-    )
-      setAsking(false);
+  function choose(next: Choice) {
+    if (!home || c.disabled) return;
+    if (asking || choice?.status === "rejected") focusNext.current = "first";
+    c.update({ action: "draft", id: home.id, choice: next });
+    setAsking(false);
   }
   return (
-    <div className="choices relative text-sm">
+    <div ref={controls} className="choices relative text-sm">
       {choice?.status === "rejected" && home ? (
         <div className="flex items-center justify-between gap-2">
           <span>{choice.reason ?? "Not for me"}</span>
@@ -163,7 +281,14 @@ export function Choices({
             >
               Skip
             </button>
-            <button onClick={() => setAsking(false)}>Cancel</button>
+            <button
+              onClick={() => {
+                focusNext.current = "last";
+                setAsking(false);
+              }}
+            >
+              Cancel
+            </button>
           </div>
         </fieldset>
       ) : (
@@ -187,23 +312,39 @@ export function Choices({
   );
 }
 
+export function SaveStatus({ controller: c }: { controller: Controller }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span role="status">{c.message}</span>
+      {c.retry && (
+        <button
+          className="min-h-11 px-2 font-semibold underline"
+          onClick={c.retry}
+        >
+          Retry
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function SendBar({ controller: c }: { controller: Controller }) {
   const homes = c.data?.homes ?? [];
   const saved = homes.filter((h) => h.choice.status === "saved").length;
   const rejected = homes.filter((h) => h.choice.status === "rejected").length;
   return (
     <footer
-      className={`bottom-0 z-10 border-t border-line bg-white text-charcoal ${c.data?.revision || c.error ? "sticky" : ""}`}
+      className={`bottom-0 z-10 border-t border-line bg-white text-charcoal ${c.data?.revision || c.pending || c.error ? "sticky" : ""}`}
     >
       <div className="wrap flex flex-wrap items-center justify-between gap-2 py-3">
         <div className="flex w-full flex-wrap items-center justify-between gap-1 text-xs sm:w-auto sm:gap-4 sm:text-sm">
           <strong>
             {saved} saved · {rejected} rejected
           </strong>
-          <span role="status">{c.message}</span>
+          <SaveStatus controller={c} />
         </div>
         <button
-          disabled={c.disabled || !c.data?.revision || c.data.sent}
+          disabled={!c.canSend}
           className="action flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium sm:w-auto"
           onClick={() => c.update({ action: "send" })}
         >

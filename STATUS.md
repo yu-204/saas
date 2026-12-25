@@ -2,9 +2,9 @@
 
 Current Phase: Phase 1 — 7-Day Validation Build
 
-Current Day: Day 3 — awaiting independent review on day-3
+Current Day: Day 3 — corrections on day-3 awaiting independent retest. Day 3 is not accepted.
 
-Development Hours Used: approximately 0.53 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, Day 3 about 10 minutes, 24 h 28 min remaining)
+Development Hours Used: approximately 0.60 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, Day 3 about 14 minutes including corrections, 24 h 24 min remaining)
 
 Cash Spent: £0 / £200
 
@@ -17,28 +17,36 @@ Sprint Progress
   - [x] W1 — Serve responsive compressed images per property, lazy-load below the fold and verify sub-5-second loading at 1.6 Mbps and 150 ms latency before outreach.
   - [x] W6 — Automate real private-link HTTP tests for active and denied links, headers and response content.
 
-- [x] Day 3 (4h): Buyer interaction (save, reject + optional reasons, undo, persist, explicit submit)
+- [ ] Day 3 (4h): Buyer interaction (save, reject + optional reasons, undo, persist, explicit submit)
   - [x] W15 and W16 — Back navigation regression test and neutral homes-for-sale wording.
   - [x] W5 — Use F10’s six allowed rejection reasons. Skip stores no reason.
   - [x] W5 before feedback work — Validate rejection reasons and status combinations in Zod and PostgreSQL with negative tests.
-  - [ ] W7 checkpoint — When the database adapter is added, return generic 5xx responses for storage faults and log without tokens. Test corrupted storage separately from missing links. The adapter milestone determines the deadline, even if it moves.
+  - [ ] Independent retest of B2 (queued edits, Retry and conflicts), W17 (repeated Back) and W19 (keyboard focus).
 
 - [ ] Day 4 (4h): Viewing requests (video/in-person, optional dates, local time, confirmation + two-sided demo payoff)
+  - [ ] **First, W18 and W7.** Build the PostgreSQL adapter against existing migrations and test locally in PGlite. Scope every query to the collection and use transactions for revision checks. Test missing links separately from storage faults. Return generic 5xx errors and log faults without tokens. Document in ARCHITECTURE.md how each explicit preference submission becomes a retained `shortlist_only` request.
   - [ ] F17 through W2 — Test that updating a property or marking it unavailable preserves historical preferences.
   - [ ] W2 before Day 4 — Snapshot title, location, price and currency. Test that submitted fields stay immutable except status and email_sent_at.
   - [ ] W4 before Day 4 — Scope idempotency keys and retries to the collection. Update the architecture and test isolation across collections.
   - [ ] W5 before viewing requests — Test Zod and database rejection of inconsistent dates, request types and undecided flags.
 
 - [ ] Day 5 (4h): Private administration (agency branding, manual property entry, duplication, private links, agent summaries)
+  - [ ] Derive agency scope for all admin reads and writes from verified sessions or server-checked records. Keep founder permissions separate. Agency login waits until after Day 7.
   - [ ] F17 through W3 — Preserve preferences on withdrawal. Resolve where budget, purpose and travel dates belong before Day 5.
   - [ ] F02 / W14 — Validate logo uploads and branding settings. Add background colour and approved heading font key in a new migration and update ARCHITECTURE.md. Prioritise F01–F06 and F15 within four hours.
   - [ ] W3 before Day 5 — Document and test whole-collection erasure and property withdrawal while preserving submitted requests on withdrawal.
+
+- [ ] **After Day 5, before outreach** — [Stopwatch test](docs/briefs/PILOT_TEST.md). Time the founder and an unfamiliar user forwarding six links, building a six-home collection and building another with reused listings. Use fictional or authorised listings. Confirm the proposed 15-minute target with the owner before seeing results.
 
 - [ ] Day 6 (3h): Operational readiness (email notifications, expiry/revocation, WhatsApp share, EN/ES/FR i18n, security verification)
   - [ ] F18 — Include link extension alongside expiry and revocation.
   - [ ] Before Day 7 decide F23 pilot request destination and cover prospect contact details in privacy wording. Confirm Moroccan pilot price and Spanish subscription price before publication.
 
+- [ ] **Before hosting, W20** — Create a demo record only on the first choice, remove expired records and enforce shared rate limits using a platform-verified client address. Test fresh visits and spoofed forwarding headers.
+
 - [ ] Day 7 (3h): Testing, deployment (Supabase + Vercel Pro), pricing/pilot pages, 60s demo video
+
+- [ ] **After Day 7, before the first pilot, F24** — One founder-created login per agency. Restrict properties, collections, links and summaries to that agency. Independently test isolation including changed IDs and duplication, deny F02 changes, and enforce disabling on the next request. No pilot starts before independent approval. See PRODUCT.md v1.3.
 
 ## Day 1 handover
 

@@ -14,7 +14,7 @@ import {
   House,
 } from "lucide-react";
 import type { BuyerCollection, Property } from "@/lib/security/buyer";
-import { Choices, SendBar, usePreferences } from "./preferences";
+import { Choices, SaveStatus, SendBar, usePreferences } from "./preferences";
 import { Photo } from "./photo";
 
 const label = "Fictional listings · Illustrative images";
@@ -166,6 +166,12 @@ export function Collection({
 }) {
   const preferences = usePreferences(privateLink);
   const dialog = useRef<HTMLDialogElement>(null);
+  const closing = useRef(false);
+  function closeProperty() {
+    if (!dialog.current?.open || closing.current) return;
+    closing.current = true;
+    history.back();
+  }
   const returnY = useRef(0);
   useEffect(() => {
     function returnToFeed() {
@@ -243,6 +249,7 @@ export function Collection({
                     aria-haspopup="dialog"
                     onClick={() => {
                       returnY.current = window.scrollY;
+                      closing.current = false;
                       history.pushState({ propertyOpen: true }, "");
                       setSelected(p);
                       dialog.current?.showModal();
@@ -271,7 +278,7 @@ export function Collection({
         aria-labelledby="property-heading"
         onCancel={(event) => {
           event.preventDefault();
-          history.back();
+          closeProperty();
         }}
         onClose={() => setSelected(null)}
       >
@@ -280,7 +287,7 @@ export function Collection({
             <Brand data={d} />
             <button
               className="action flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-3 text-sm font-medium"
-              onClick={() => history.back()}
+              onClick={closeProperty}
             >
               <ChevronLeft size={18} />
               Back<span className="hidden sm:inline"> to collection</span>
@@ -293,9 +300,9 @@ export function Collection({
               controller={preferences}
               index={d.properties.indexOf(selected)}
             />
-            <p role="status" className="mt-2 text-xs">
-              {preferences.message}
-            </p>
+            <div className="mt-2 text-xs">
+              <SaveStatus controller={preferences} />
+            </div>
           </Details>
         )}
       </dialog>

@@ -349,3 +349,16 @@ Reviewed Codex commit `b163c08` against PRODUCT.md F09–F11, SECURITY.md and th
 - Writes are checked on the server: missing or unknown link 404, expired or revoked 403, another collection's home or scope 404, cross-site 403, unknown fields 400, oversized 413, sending nothing 400.
 - Five simultaneous writes on one revision gave one success and four conflicts, with no corruption.
 - No horizontal overflow or controls under 44 px at 320 and 430 px with choices and reasons open.
+
+## Codex Day 3 corrections — awaiting independent retest
+
+Base `e6e62e1`. Reproduced the dropped edits, missing Retry, two-tab lock, duplicate Back navigation and keyboard focus loss against the previous production build.
+
+- **B2.** The UI renders pending choices over the last confirmed revision. Writes run in tap order. Conflicts reload the current collection and replay the edit after checking scope and membership. Three automatic conflict retries are allowed before manual Retry. A conflicting submission asks for review instead of sending unseen changes.
+- **Failure recovery.** Failed saves retain pending choices in the open page and cancel queued submission. Retry is available in the feed and property view. Further taps remain editable. Press Send again once changes are saved. A denied link stops edits. Pending changes are in memory, so keep the page open until saved.
+- **W17.** Back and Escape share one close guard per property opening. The regression test fires two clicks before history traversal finishes, checks the feed URL and verifies the next browser Back leaves normally.
+- **W19.** Save keeps focus during the request. Selecting a reason moves focus to Undo. Undo returns focus to Save or Saved, and Cancel returns to Not for me.
+- **Checks.** Typecheck, lint, production build, 11/11 Node tests, production route integration and 10/10 Chromium tests passed. Run `npm run test:browser` against the production server as described in README.md. Browser coverage includes a held first write, dropped save, two tabs with a real 409, failed submission with a later edit, stale submission, access denial, keyboard controls and repeated Back. The route suite checks actual expired and revoked credentials.
+- **Additional Chromium checks.** Three taps in 130 ms with each request delayed 600 ms persisted after reload. Retry also worked in the open property dialog with no horizontal overflow at 320, 375 and 430 px. No physical device or Safari test was run.
+
+W18, W20, the stopwatch test and F24 are scheduled only. No merge or Day 4 implementation.
