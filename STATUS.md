@@ -2,7 +2,7 @@
 
 Current Phase: Phase 1 — 7-Day Validation Build
 
-Current Day: Day 3 — corrections on day-3 awaiting independent retest. Day 3 is not accepted.
+Current Day: Day 4 on day-4 from accepted main 3849640. Independent review pending.
 
 Development Hours Used: approximately 0.60 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, Day 3 about 14 minutes including corrections, 24 h 24 min remaining)
 
@@ -17,14 +17,14 @@ Sprint Progress
   - [x] W1 — Serve responsive compressed images per property, lazy-load below the fold and verify sub-5-second loading at 1.6 Mbps and 150 ms latency before outreach.
   - [x] W6 — Automate real private-link HTTP tests for active and denied links, headers and response content.
 
-- [ ] Day 3 (4h): Buyer interaction (save, reject + optional reasons, undo, persist, explicit submit)
+- [x] Day 3 (4h): Buyer interaction (save, reject + optional reasons, undo, persist, explicit submit)
   - [x] W15 and W16 — Back navigation regression test and neutral homes-for-sale wording.
   - [x] W5 — Use F10’s six allowed rejection reasons. Skip stores no reason.
   - [x] W5 before feedback work — Validate rejection reasons and status combinations in Zod and PostgreSQL with negative tests.
-  - [ ] Independent retest of B2 (queued edits, Retry and conflicts), W17 (repeated Back) and W19 (keyboard focus).
+  - [x] Independent retest of B2 (queued edits, Retry and conflicts), W17 (repeated Back) and W19 (keyboard focus).
 
 - [ ] Day 4 (4h): Viewing requests (video/in-person, optional dates, local time, confirmation + two-sided demo payoff)
-  - [ ] **First, W18 and W7.** Build the PostgreSQL adapter against existing migrations and test locally in PGlite. Scope every query to the collection and use transactions for revision checks. Test missing links separately from storage faults. Return generic 5xx errors and log faults without tokens. Document in ARCHITECTURE.md how each explicit preference submission becomes a retained `shortlist_only` request.
+  - [x] **First, W18 and W7.** Build the PostgreSQL adapter against existing migrations and test locally in PGlite. Scope every query to the collection and use transactions for revision checks. Test missing links separately from storage faults. Return generic 5xx errors and log faults without tokens. Document in ARCHITECTURE.md how each explicit preference submission becomes a retained `shortlist_only` request.
   - [ ] F17 through W2 — Test that updating a property or marking it unavailable preserves historical preferences.
   - [ ] W2 before Day 4 — Snapshot title, location, price and currency. Test that submitted fields stay immutable except status and email_sent_at.
   - [ ] W4 before Day 4 — Scope idempotency keys and retries to the collection. Update the architecture and test isolation across collections.

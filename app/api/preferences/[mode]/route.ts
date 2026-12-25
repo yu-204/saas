@@ -51,7 +51,7 @@ async function handle(
     }
   }
   try {
-    const result = preferences(demo, token ?? "", body);
+    const result = await preferences(demo, token ?? "", body);
     if (!result.data) return fail(result.status);
     const response = NextResponse.json(result.data, { headers });
     if (result.cookie)

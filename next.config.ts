@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  serverExternalPackages: ["@electric-sql/pglite"],
   experimental: { authInterrupts: true },
   devIndicators: false,
   logging: { incomingRequests: false },

@@ -35,3 +35,9 @@ Persist Before Notify: POST /api/collections/[token]/requests MUST commit viewin
 Idempotency: Enforce idempotency_key (or short-window deduplication) on viewing requests so double-taps never create duplicate rows or duplicate emails.
 
 DTO Separation: Buyer-facing API responses MUST use explicit select/DTO mapping that strips internal_source_note, access_token_hash, and notification_email.
+
+### Day 4 local PostgreSQL adapter
+
+The single local Next server runs PGlite on persistent disk with the ordered Supabase migrations. A local hash-only link manifest provisions fictional private collections and can deny access immediately. Both that manifest and the database must allow a private link. Public demo cookies identify separate collections. No browser gets database credentials.
+
+The preferences API locks the authorised collection row inside a transaction, checks scope and revision, and writes feedback through that collection’s membership. “Send my preferences” inserts a shortlist_only viewing request and all current property choices together. The key includes the collection and draft revision. Repeating Send for that revision reuses the submission. Sending after another edit appends a submission and retains earlier ones. Responses follow commit. Hosted storage needs a managed PostgreSQL connection before deployment.

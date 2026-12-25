@@ -392,3 +392,9 @@ Retested `42dafcf` after reading the full change, rerunning every check and repe
 - No server, API, migration, dependency or PRODUCT.md change, and no Day 4 feature. Earlier independent findings are unchanged.
 - No horizontal overflow or controls under 44 px at 320 and 430 px with Retry showing. No page errors in any scenario.
 - STATUS.md schedules W18, W20, W7, F24 and the stopwatch test as requested.
+
+## Codex Day 4 evidence for independent retest
+
+### W18 and W7
+
+The production route suite ran against a temporary disk-backed PGlite database. It verified distinct memberships, stale revisions, revoked and expired links, two retained shortlist revisions with different choices and no duplicate on retry. Database revocation also denied the private page. Renaming feedback and corrupting the manifest produced generic 500s with token-free server errors. Missing links still returned 404. Typecheck, lint and build passed. Local development starts with fresh fictional collections, leaving Day 3 JSON test files untouched.

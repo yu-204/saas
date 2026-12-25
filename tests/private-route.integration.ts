@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, symlink, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:http";
@@ -15,10 +15,16 @@ test("production private-link route enforces access, privacy headers and generic
   // The fixture adapter resolves .local relative to cwd. Never rotate a developer's link.
   process.chdir(dir);
   t.after(async () => {
+    await (
+      process as NodeJS.Process & {
+        viewfolioDB?: Promise<import("@electric-sql/pglite").PGlite>;
+      }
+    ).viewfolioDB?.then((db) => db.close());
     process.chdir(root);
     await rm(dir, { recursive: true, force: true });
   });
   await mkdir(".local");
+  await symlink(join(root, "supabase"), "supabase");
   const app = next({ dir: root, dev: false, hostname: "127.0.0.1" });
   await app.prepare();
   const server = createServer(app.getRequestHandler());
@@ -182,13 +188,38 @@ test("production private-link route enforces access, privacy headers and generic
     reason: null,
   });
   assert.equal(skipped.sent, false);
-  const persisted = JSON.parse(
-    await readFile(
-      ".local/preferences/private-" + store.access_token_hash + ".json",
-      "utf8",
-    ),
+  await preferences(active, 200, { ...send, revision: 2 });
+  const db = await (
+    process as NodeJS.Process & {
+      viewfolioDB: Promise<import("@electric-sql/pglite").PGlite>;
+    }
+  ).viewfolioDB;
+  const history = await db.query(
+    `select rp.feedback_status from request_properties rp join viewing_requests r on r.id=rp.viewing_request_id join collection_properties cp on cp.property_id=rp.property_id and cp.collection_id=rp.collection_id
+    where rp.collection_id=$1 and cp.id=$2 and r.request_type='shortlist_only' order by r.created_at`,
+    [a.scope, draft.id],
   );
-  assert.equal(persisted.submitted.choices[draft.id].status, "saved");
+  assert.deepEqual(history.rows, [
+    { feedback_status: "saved" },
+    { feedback_status: "rejected" },
+  ]);
+  await db.query("update collections set revoked_at=now() where id=$1", [
+    a.scope,
+  ]);
+  await check(active, 403);
+  await preferences(active, 403, send);
+  await db.query("update collections set revoked_at=null where id=$1", [
+    a.scope,
+  ]);
+  await db.exec("alter table feedback rename to offline_feedback");
+  await preferences(active, 500);
+  await db.exec("alter table offline_feedback rename to feedback");
+  await writeFile(".local/demo.json", "broken");
+  await preferences(active, 500);
+  const broken = await fetch("http://127.0.0.1:" + port + "/c/" + active);
+  assert.equal(broken.status, 500);
+  assert.ok(!(await broken.text()).includes(dir));
+  await links();
   assert.deepEqual(await preferences(replacement, 200), b);
   await save({ access_token_hash: hashToken(replacement) });
   await preferences(active, 404, { ...draft, revision: 2 });
