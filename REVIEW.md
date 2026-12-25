@@ -402,3 +402,7 @@ The production route suite ran against a temporary disk-backed PGlite database. 
 ### W21
 
 All 11 Chromium tests passed after allowing time for first-run embedded database initialisation. One test closes a tab during delayed writes and opens a new tab in that browser. Three choices reached PostgreSQL, survived refresh and left no pending entries. Send was not replayed. Another test checks the count on denial. Browser storage contains only scope and membership UUIDs, edit versions and choices. If storage is blocked the UI warns to keep the page open.
+
+### W2, W4 and W5 before the viewing flow
+
+All 13 tests and typecheck passed. Migration 0004 copies the four property fields, guards immutable rows and scopes duplicate keys. The SQL test repeats one key across two agencies, rejects a repeat within each, edits and withdraws the originals, checks historical values and permits operational status and email timestamp updates. Zod and PostgreSQL both reject incomplete, reversed, contradictory or impossible dates and invalid slots. Migrations 0001 and 0002 are unchanged.
