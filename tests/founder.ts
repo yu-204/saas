@@ -16,6 +16,8 @@ export async function founderChecks(origin: string) {
   async function denied(cookie: string) {
     for (const [path, method] of [
       ["/admin", "GET"],
+      ["/admin?view=summary", "GET"],
+      ["/api/admin", "POST"],
       ["/api/admin/session", "GET"],
       ["/api/admin/session", "POST"],
     ]) {

@@ -508,3 +508,11 @@ Retested `f5a979f` after reading the full change, rerunning every check and repe
 ### F01 first
 
 Local founder login is disabled until a random key is provisioned. Only its SHA-256 digest is stored under ignored .local. The server holds hashed, expiring session records. Production route tests checked the page, session read and logout against missing, invented, server-expired, signed-out and rotated credentials. Cross-site and missing-header writes failed. Typecheck, lint, production build and all three production route checks passed. No hosted service or spending.
+
+### W3, W25, collection management and F15
+
+- The production browser workflow signs in, creates a fictional agency, collection and home, uploads a logo, portrait and gallery, generates a private link, and checks the rendered buyer data. The database holds its digest. Replacing the published demo switches the public feed. Visitor memberships and choices are isolated. Buyer HTML excludes the internal source text, notification address and token hash.
+- The integration test checks a private summary with submitted favourites, rejection reasons, selected homes, dates, slots and a note. It rejects cross-scope withdrawal. Duplication starts with fresh memberships and no feedback, submissions or credentials. Withdrawal removes a home from new buyer reads and writes while preserving the old summary and independent copies.
+- Erasure checks founder access and a collection-specific typed confirmation. Chromium cancelled the final prompt and verified the summary remained intact, then accepted it. Direct database checks found no collection, demo visitor copy, feedback, membership, request or snapshot for the erased collection. The duplicate remained usable. Anonymous SQL execution is denied.
+- Arrival and departure both offer availability, so the limit counts both. Zod and migration 0006 accept 90 days and reject 91 and a departure in 9999. Existing immutable submissions are not rewritten.
+- Upload tests cover JPEG, PNG, WebP, mismatched MIME, truncated content, disguised SVG, excess size and stripping EXIF including GPS. Private media denied an anonymous read before publication. The gallery test opens the dialog before checking visible image dimensions to allow lazy loading.

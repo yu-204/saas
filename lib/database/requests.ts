@@ -13,7 +13,7 @@ export async function snapshot(
     `insert into request_properties(collection_id,viewing_request_id,property_id,feedback_status,rejection_reason,selected)
  select cp.collection_id,$2,cp.property_id,coalesce(f.status,'neutral'),f.rejection_reason,cp.id=any($3::uuid[])
  from collection_properties cp left join feedback f on f.collection_property_id=cp.id
- where cp.collection_id=$1`,
+ where cp.collection_id=$1 and cp.withdrawn_at is null`,
     [scope, requestId, selected],
   );
 }
@@ -51,7 +51,7 @@ export async function submitViewing(
       `select a.timezone
  from collection_properties cp join properties p on p.id=cp.property_id
  join agencies a on a.id=cp.agency_id join feedback f on f.collection_property_id=cp.id
- where cp.collection_id=$1 and cp.id=any($2::uuid[]) and f.status='saved'
+ where cp.collection_id=$1 and cp.withdrawn_at is null and cp.id=any($2::uuid[]) and f.status='saved'
  and p.availability_status='available' for share of p`,
       [scope, v.selected],
     );

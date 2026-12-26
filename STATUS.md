@@ -35,11 +35,12 @@ Sprint Progress
 
 - [ ] Day 5 (4h): Private administration (agency branding, manual property entry, duplication, private links, agent summaries)
   - [x] F01 — Local founder-only sign-in and server-side session verification. See README.md.
-  - [ ] W25 — Agree a sensible maximum trip length and enforce it in validation and PostgreSQL. Test both boundaries.
-  - [ ] Derive agency scope for all admin reads and writes from verified sessions or server-checked records. Keep founder permissions separate. Agency login waits until after Day 7.
-  - [ ] F17 through W3 — Preserve preferences on withdrawal. Resolve where budget, purpose and travel dates belong before Day 5.
+  - [x] F02–F06 and F15 — Founder forms, collection duplication, manual property entry, private links and protected submissions. W14 settings follow separately.
+  - [x] W25 — Agree a sensible maximum trip length and enforce it in validation and PostgreSQL. Test both boundaries.
+  - [x] Derive agency scope for all admin reads and writes from verified sessions or server-checked records. Keep founder permissions separate. Agency login waits until after Day 7.
+  - [x] F17 through W3 — Preserve preferences on withdrawal. Resolve where budget, purpose and travel dates belong before Day 5.
   - [ ] F02 / W14 — Validate logo uploads and branding settings. Add background colour and approved heading font key in a new migration and update ARCHITECTURE.md. Prioritise F01–F06 and F15 within four hours.
-  - [ ] W3 before Day 5 — Document and test whole-collection erasure and property withdrawal while preserving submitted requests on withdrawal.
+  - [x] W3 before Day 5 — Document and test whole-collection erasure and property withdrawal while preserving submitted requests on withdrawal.
 
 - [ ] **After Day 5, before outreach** — [Stopwatch test](docs/briefs/PILOT_TEST.md). Time the founder and an unfamiliar user forwarding six links, building a six-home collection and building another with reused listings. Use fictional or authorised listings. Confirm the proposed 15-minute target with the owner before seeing results.
 

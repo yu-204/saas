@@ -41,7 +41,8 @@ export function buyerTheme(agency: Branding) {
   return {
     logo:
       agency.logo_url &&
-      /^\/logos\/[a-z0-9-]+\.(svg|png|webp)$/.test(agency.logo_url)
+      (/^\/media\/[a-f0-9-]{36}$/.test(agency.logo_url) ||
+        /^\/logos\/[a-z0-9-]+\.(svg|png|webp)$/.test(agency.logo_url))
         ? agency.logo_url
         : null,
     variables: {

@@ -4,25 +4,24 @@ import {
   ArrowUpRight,
   Bath,
   BedDouble,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Images,
   MapPin,
   Scaling,
-  Wallet,
-  House,
 } from "lucide-react";
 import type { BuyerCollection, Property } from "@/lib/security/buyer";
 import { Choices, SaveStatus, SendBar, usePreferences } from "./preferences";
+import { UploadedImage } from "./uploaded-image";
 import { Photo } from "./photo";
 
 const label = "Fictional listings · Illustrative images";
-const euros = new Intl.NumberFormat("en-IE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
+const money = (currency = "EUR") =>
+  new Intl.NumberFormat("en-IE", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  });
 function Summary({
   home: p,
   detail = false,
@@ -44,7 +43,7 @@ function Summary({
         {p.title}
       </Title>
       <p className="mt-2 text-xl font-semibold tracking-tight">
-        {euros.format(p.price)}
+        {money(p.currency).format(p.price)}
       </p>
       <div className="spec mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-4 text-sm">
         <span>
@@ -66,13 +65,21 @@ function Summary({
 function Brand({ data }: { data: BuyerCollection }) {
   return (
     <div className="brand flex min-w-0 items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">
-      {data.theme.logo && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+      {data.theme.logo?.startsWith("/media/") ? (
+        <UploadedImage
           src={data.theme.logo}
           alt=""
-          className="size-9 object-contain sm:size-11"
+          className="size-10 shrink-0 object-contain"
         />
+      ) : (
+        data.theme.logo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={data.theme.logo}
+            alt=""
+            className="size-9 object-contain sm:size-11"
+          />
+        )
       )}
       {data.agency}
     </div>
@@ -122,7 +129,7 @@ function Details({
           </span>
         </div>
         <p className="mt-2 text-xs">{label}</p>
-        <div className="mt-4 flex gap-3">
+        <div className="mt-4 flex flex-wrap gap-3">
           {home.images.map((image, i) => (
             <button
               key={image.src}
@@ -164,7 +171,7 @@ export function Collection({
   data: BuyerCollection;
   privateLink?: boolean;
 }) {
-  const preferences = usePreferences(privateLink);
+  const preferences = usePreferences(privateLink, d);
   const dialog = useRef<HTMLDialogElement>(null);
   const closing = useRef(false);
   function closeProperty() {
@@ -184,12 +191,16 @@ export function Collection({
   }, []);
   const [selected, setSelected] = useState<Property | null>(null);
   return (
-    <div className="buyer" style={d.theme.variables as CSSProperties}>
+    <div
+      className="buyer"
+      lang={d.language}
+      style={d.theme.variables as CSSProperties}
+    >
       <header className="border-b border-line bg-white">
         <div className="wrap flex min-h-18 items-center justify-between gap-2 py-3 sm:min-h-20">
           <Brand data={d} />
           <span className="shrink-0 rounded-full border border-line bg-ivory px-3 py-1.5 text-xs font-medium text-charcoal">
-            Buyer demo
+            {privateLink ? "Private collection" : "Buyer demo"}
           </span>
         </div>
       </header>
@@ -204,24 +215,20 @@ export function Collection({
               Welcome, {d.buyer}
             </h1>
             <p className="mt-2 text-[15px] sm:text-base">
+              {d.agentPhoto && (
+                <UploadedImage
+                  src={d.agentPhoto}
+                  alt=""
+                  className="mr-2 inline-block size-10 rounded-full object-cover"
+                />
+              )}
               {d.agent} has shortlisted {d.properties.length}{" "}
               {d.properties.length === 1 ? "home" : "homes"} for sale.
             </p>
           </div>
-          <ul className="spec flex flex-wrap gap-x-5 gap-y-3 text-[13px] font-medium sm:text-sm">
-            <li>
-              <Wallet />
-              Up to {euros.format(d.budget)}
-            </li>
-            <li>
-              <House />
-              {d.purpose}
-            </li>
-            <li>
-              <CalendarDays />
-              Planned visit · {d.dates}
-            </li>
-          </ul>
+          <p className="max-w-lg whitespace-pre-line text-sm leading-relaxed">
+            {d.introduction}
+          </p>
         </section>
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-1 border-t border-current/20 pt-6">
           <h2 className="text-2xl sm:text-[28px]">
@@ -232,7 +239,7 @@ export function Collection({
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {d.properties.map((p, i) => (
             <article
-              key={p.images[0].src}
+              key={p.propertyId ?? p.images[0].src}
               className="group relative overflow-hidden rounded-xl border border-line bg-white text-charcoal focus-within:outline-2 focus-within:outline-offset-2"
             >
               <div className="relative">

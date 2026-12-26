@@ -2,8 +2,9 @@ import { demo } from "@/lib/database";
 import { Photo } from "@/components/photo";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui";
-export default function Home() {
-  const d = demo();
+export const dynamic = "force-dynamic";
+export default async function Home() {
+  const d = await demo();
   return (
     <main className="wrap grid min-h-svh items-center gap-8 py-10 md:grid-cols-2">
       <div>
@@ -14,23 +15,33 @@ export default function Home() {
           Know which properties your buyers want to visit before they land.
         </h1>
         <p className="mb-7 max-w-sm text-secondary">
-          {d.buyer} wants to buy a {d.purpose.toLowerCase()} in {d.destination}.
-          See the {d.properties.length} homes {d.agency} shortlisted for him.
+          {d ? (
+            <>
+              Explore the {d.destination} shortlist prepared by {d.agency} for{" "}
+              {d.buyer}.
+            </>
+          ) : (
+            "The buyer demo is currently unavailable."
+          )}
         </p>
-        <Button asChild>
-          <a href="/demo">
-            Experience the buyer demo <ArrowRight size={18} />
-          </a>
-        </Button>
+        {d && (
+          <Button asChild>
+            <a href="/demo">
+              Experience the buyer demo <ArrowRight size={18} />
+            </a>
+          </Button>
+        )}
       </div>
-      <figure>
-        <div className="aspect-[1.35] rounded-2xl overflow-hidden">
-          <Photo image={d.properties[0].images[0]} large eager />
-        </div>
-        <figcaption className="mt-2 text-sm">
-          Fictional listings · Illustrative images
-        </figcaption>
-      </figure>
+      {d?.properties.length ? (
+        <figure>
+          <div className="aspect-[1.35] rounded-2xl overflow-hidden">
+            <Photo image={d.properties[0].images[0]} large eager />
+          </div>
+          <figcaption className="mt-2 text-sm">
+            Fictional listings · Illustrative images
+          </figcaption>
+        </figure>
+      ) : null}
     </main>
   );
 }

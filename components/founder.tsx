@@ -5,6 +5,8 @@ export function FounderForm({ logout = false }: { logout?: boolean }) {
   const [busy, setBusy] = useState(false);
   return (
     <form
+      method="post"
+      action={logout ? "/api/admin/session" : "/api/session"}
       className="space-y-4"
       onSubmit={async (event) => {
         event.preventDefault();

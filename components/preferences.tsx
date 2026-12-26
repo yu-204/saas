@@ -64,6 +64,7 @@ function preview(saved: Preferences, queue: Change[]): Preferences {
     if (!old) continue;
     homes[index] = {
       id: old.id,
+      property: old.property,
       choice: change.choice,
       restoreSaved:
         change.choice.status === "rejected" &&
@@ -100,7 +101,10 @@ async function sync(
   }
 }
 
-export function usePreferences(privateLink: boolean) {
+export function usePreferences(
+  privateLink: boolean,
+  collection: BuyerCollection,
+) {
   const [state, setState] = useState<State>({ queue: [] });
   const { saved, queue, failure, review } = state;
   const head = queue[0];
@@ -182,7 +186,13 @@ export function usePreferences(privateLink: boolean) {
       return { ...current, failure: undefined };
     });
   }
-  const data = saved && preview(saved, queue);
+  const stale =
+    saved &&
+    (saved.homes.length !== collection.properties.length ||
+      saved.homes.some(
+        (h, i) => h.property !== collection.properties[i]?.propertyId,
+      ));
+  const data = !stale && saved ? preview(saved, queue) : undefined;
   const sending = queue.some((item) => item.action === "send");
   const errors = {
     inactive: "Link inactive. Ask for a new link.",
@@ -190,7 +200,9 @@ export function usePreferences(privateLink: boolean) {
     draft: "Changes not saved. Keep this page open.",
     send: "Couldn’t confirm submission.",
   };
-  const error = failure && errors[failure];
+  const error = stale
+    ? "Homes changed. Refresh this page."
+    : failure && errors[failure];
   const [requestState, setRequestState] = useState<"idle" | "saving" | "retry">(
     "idle",
   );

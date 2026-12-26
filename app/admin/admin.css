@@ -1,0 +1,138 @@
+.workspace {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.workspace :is(h1, h2, h3) {
+  line-height: 1.2;
+}
+.workspace h1 {
+  font-size: clamp(1.75rem, 4vw, 2.3rem);
+}
+.workspace h2 {
+  font-size: 1.25rem;
+}
+.workspace h3 {
+  font-size: 1.05rem;
+}
+.workspace .panel {
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid #dfe4df;
+  background: white;
+  border-radius: 14px;
+  min-width: 0;
+}
+.workspace :is(.primary, .secondary, .danger) {
+  display: inline-flex;
+  cursor: pointer;
+  font-weight: 600;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 9px 14px;
+  line-height: 1.25;
+  text-align: center;
+}
+.workspace .primary {
+  color: white;
+  background: #163d34;
+}
+.workspace .secondary {
+  background: white;
+  color: #163d34;
+  border: 1px solid #cdd6d2;
+}
+.workspace .danger {
+  color: #943924;
+  background: #fff5ee;
+}
+.workspace :is(.primary, .secondary, .danger):hover {
+  box-shadow: inset 0 0 0 2px #7e978e;
+}
+.workspace label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.workspace :is(input, select, textarea):not([type="checkbox"]) {
+  font:
+    400 1rem/1.4 "Inter Variable",
+    sans-serif;
+  display: block;
+  margin-top: 5px;
+  background: white;
+  border: 1px solid #aebbb6;
+  min-height: 44px;
+  border-radius: 7px;
+  padding: 9px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.workspace input[type="file"]::file-selector-button {
+  color: #163d34;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 10px;
+}
+.workspace :is(input, select, textarea, button, a):focus-visible {
+  outline: 3px solid #447965;
+  outline-offset: 3px;
+}
+.workspace small,
+.workspace .muted {
+  display: block;
+  color: #52615c;
+  font-size: 13px;
+  font-weight: 400;
+}
+.workspace small {
+  margin-top: 5px;
+}
+.workspace .chip {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #e8f0eb;
+  color: #163d34;
+  font-weight: 600;
+  font-size: 12px;
+}
+.workspace .pair {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+.workspace .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.workspace .eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #536861;
+}
+.workspace details > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+  color: #163d34;
+}
+.workspace input[type="checkbox"] {
+  accent-color: #163d34;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.workspace fieldset {
+  min-width: 0;
+}

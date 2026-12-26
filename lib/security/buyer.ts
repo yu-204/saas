@@ -16,6 +16,16 @@ export function toBuyer(data: typeof fixture) {
     agent: agency.agent_name,
     timezone: agency.timezone,
     buyer,
+    introduction:
+      purpose +
+      " · Up to " +
+      new Intl.NumberFormat("en-IE", {
+        style: "currency",
+        currency: "EUR",
+        maximumFractionDigits: 0,
+      }).format(budget) +
+      " · Planned visit · " +
+      dates,
     budget,
     dates,
     destination,
@@ -47,5 +57,12 @@ export function toBuyer(data: typeof fixture) {
     ),
   };
 }
-export type BuyerCollection = ReturnType<typeof toBuyer>;
-export type Property = BuyerCollection["properties"][number];
+type Seed = ReturnType<typeof toBuyer>;
+export type Property = Seed["properties"][number] & {
+  currency?: string;
+  propertyId?: string;
+};
+export type BuyerCollection = Omit<
+  Seed,
+  "budget" | "purpose" | "dates" | "properties"
+> & { properties: Property[]; agentPhoto?: string | null; language?: string };

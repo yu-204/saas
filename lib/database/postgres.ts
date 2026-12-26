@@ -2,6 +2,7 @@ import "server-only";
 import { PGlite, type Transaction } from "@electric-sql/pglite";
 import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { generateToken, hashToken } from "../security/access";
 import { fixture } from "./fixture";
 
 async function open() {
@@ -35,6 +36,28 @@ async function open() {
         await tx.query("insert into local_setup.applied values($1)", [file]);
       });
     }
+    // Bootstrap exactly once. Erasure must never recreate a deleted collection.
+    await db.transaction(async (tx) => {
+      const marker = await tx.query(
+        "insert into local_setup.applied values('starter-collection') on conflict do nothing returning name",
+      );
+      if (marker.rows.length) {
+        const c = await seed(
+          tx,
+          hashToken(generateToken()),
+          new Date(Date.now() + 90 * 86400000).toISOString(),
+          false,
+        );
+        await tx.query(
+          "update agencies set managed=true where id=(select agency_id from collections where id=$1)",
+          [c.scope],
+        );
+        await tx.query(
+          "update collections set managed=true,published=true,revoked_at=now(),buyer_reference='James Wilson' where id=$1",
+          [c.scope],
+        );
+      }
+    });
     return db;
   } catch (error) {
     await db.close();
@@ -51,7 +74,7 @@ export function database() {
   }));
 }
 
-export async function seed(
+async function seed(
   tx: Transaction,
   hash: string,
   expires: string,
@@ -66,8 +89,8 @@ export async function seed(
       insert into agencies(name,agent_name,notification_email,timezone,logo_url,brand_colour)
       values ($1,$2,$3,$4,$5,$6) returning id
     )
-    insert into collections(agency_id,buyer_reference,destination_label,access_token_hash,expires_at,is_demo)
-    select id,$7,$8,$9,$10,$11 from agency returning id,agency_id`,
+    insert into collections(agency_id,buyer_reference,destination_label,access_token_hash,expires_at,is_demo,introduction)
+    select id,$7,$8,$9,$10,$11,$12 from agency returning id,agency_id`,
     [
       a.name,
       a.agent_name,
@@ -80,6 +103,7 @@ export async function seed(
       hash,
       expires,
       demo,
+      "Holiday apartment · Up to €250,000 · Planned visit · 12–15 March 2027",
     ],
   );
   for (const [index, p] of fixture.properties.entries()) {

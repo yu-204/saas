@@ -16,6 +16,8 @@ const valid = {
   selected: [randomUUID()],
 };
 const invalid = [
+  { departure: "2027-06-10" },
+  { departure: "9999-12-31" },
   { kind: "shortlist_only" },
   { arrival: null },
   { departure: null },
@@ -43,6 +45,7 @@ test("viewing validation enforces selections, request types, dates and slots", (
       JSON.stringify(fields),
     );
   assert.ok(viewing.safeParse(valid).success);
+  assert.ok(viewing.safeParse({ ...valid, departure: "2027-06-09" }).success);
   assert.ok(
     viewing.safeParse({
       ...valid,
@@ -86,6 +89,13 @@ test("PostgreSQL rejects invalid requests and protects historical submissions pe
         /valid_request|out of range|check constraint/.test(e.message),
     );
   }
+  await db.exec("begin");
+  await db.query(
+    `insert into viewing_requests(collection_id,idempotency_key,request_type,arrival_date,departure_date,availability_slots)
+    select id,'boundary','in_person','2027-03-12','2027-06-09',$1 from collections`,
+    [JSON.stringify(valid.slots)],
+  );
+  await db.exec("rollback");
   const submit =
     "insert into viewing_requests(collection_id,idempotency_key,request_type,dates_undecided) select id,'same','video',true from collections";
   await db.exec("begin");
@@ -122,6 +132,34 @@ test("PostgreSQL rejects invalid requests and protects historical submissions pe
     "delete from request_properties",
   ])
     await assert.rejects(db.exec(sql), { code: "23514" });
+  await db.exec("update collection_properties set withdrawn_at=now()");
+  assert.equal(
+    (await db.query("select from request_properties")).rows.length,
+    2,
+  );
+  assert.equal((await db.query("select from feedback")).rows.length, 2);
+  await db.exec("set role anon");
+  await assert.rejects(db.exec("select erase_collection(gen_random_uuid())"), {
+    code: "42501",
+  });
+  await db.exec(
+    "reset role;select erase_collection(id) from collections where buyer_reference='a'",
+  );
+  for (const table of [
+    "collections",
+    "collection_properties",
+    "feedback",
+    "viewing_requests",
+    "request_properties",
+  ])
+    assert.equal(
+      (await db.query("select from " + table)).rows.length,
+      1,
+      table,
+    );
+  await assert.rejects(db.exec("delete from viewing_requests"), {
+    code: "23514",
+  });
 });
 
 test("Casablanca changes calendar offset during Ramadan", async () => {

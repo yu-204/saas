@@ -3,7 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { Video, MapPin, X, Check } from "lucide-react";
 import type { Preferences } from "@/lib/preferences";
 import type { BuyerCollection } from "@/lib/security/buyer";
-import { destinationDay, type Viewing, type Receipt } from "@/lib/viewing";
+import {
+  maxTripDays,
+  destinationDay,
+  type Viewing,
+  type Receipt,
+} from "@/lib/viewing";
 
 function labelDay(day: string, zone: string) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -29,7 +34,15 @@ function tripDates(arrival: string, departure: string, zone: string) {
     .replace(/\s*–\s*/g, "–");
 }
 const kinds = { video: "Video", in_person: "In-person" };
-function Payoff({ receipt, zone }: { receipt: Receipt; zone: string }) {
+function Payoff({
+  receipt,
+  zone,
+  collection,
+}: {
+  receipt: Receipt;
+  zone: string;
+  collection: BuyerCollection;
+}) {
   const p = receipt.preview;
   const rejected = p?.homes.filter((h) => !h.selected) ?? [];
   return (
@@ -51,7 +64,8 @@ function Payoff({ receipt, zone }: { receipt: Receipt; zone: string }) {
             Fictional agent preview
           </p>
           <h3 className="text-lg">
-            James Wilson · Marrakech viewing trip
+            {collection.buyer} · {collection.destination.split(",")[0]} viewing
+            trip
             {p.arrival && p.departure
               ? " · " + tripDates(p.arrival, p.departure, zone)
               : ""}
@@ -72,7 +86,9 @@ function Payoff({ receipt, zone }: { receipt: Receipt; zone: string }) {
               ))}
           </div>
           <div>
-            <h4>Availability · Marrakech local time</h4>
+            <h4>
+              Availability · {collection.destination.split(",")[0]} local time
+            </h4>
             {p.arrival && p.departure ? (
               <>
                 <p>
@@ -185,6 +201,8 @@ export function ViewingDialog({
       homes.some((home) => home.id === id),
     );
     if (!chosen.length) return setError("Select at least one home.");
+    if (!undecided && days > maxTripDays)
+      return setError("Choose up to 90 days, including arrival and departure.");
     if (!undecided && (!datesReady || !slots.length))
       return setError(
         "Choose your dates and at least one time, or select Dates undecided.",
@@ -262,7 +280,7 @@ export function ViewingDialog({
         </div>
         {receipt ? (
           <>
-            <Payoff receipt={receipt} zone={zone} />
+            <Payoff collection={collection} receipt={receipt} zone={zone} />
             <button
               className="action mt-6 min-h-12 w-full rounded-lg font-semibold"
               onClick={close}
@@ -374,7 +392,12 @@ export function ViewingDialog({
                         />
                       </label>
                     </div>
-                    {days > 0 && (
+                    {days > maxTripDays && (
+                      <p role="alert">
+                        Choose up to 90 days, including arrival and departure.
+                      </p>
+                    )}
+                    {days > 0 && days <= maxTripDays && (
                       <div className="mt-4 rounded-xl bg-ivory p-3">
                         <h4>Preferred times · {slots.length} selected</h4>
                         {Array.from(

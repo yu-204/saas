@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+export const maxTripDays = 90;
 const date = z.iso.date().refine((d) => !d.startsWith("0000"));
 const slot = z.strictObject({
   day: date,
@@ -29,6 +30,7 @@ export const viewing = z
       !!arrival &&
       !!departure &&
       arrival <= departure &&
+      Date.parse(departure) - Date.parse(arrival) < maxTripDays * 86400000 &&
       slots.length > 0 &&
       new Set(slots.map((s) => s.day + s.period)).size === slots.length &&
       slots.every((s) => arrival <= s.day && s.day <= departure)

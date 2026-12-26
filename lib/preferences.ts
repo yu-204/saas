@@ -13,7 +13,12 @@ export type Choice =
 export type Preferences = {
   revision: number;
   scope: string;
-  homes: { id: string; choice: Choice; restoreSaved: boolean }[];
+  homes: {
+    id: string;
+    property: string;
+    choice: Choice;
+    restoreSaved: boolean;
+  }[];
   sent: boolean;
   viewingStatus: "current" | "edited" | null;
 };

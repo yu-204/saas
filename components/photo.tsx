@@ -1,3 +1,4 @@
+import { UploadedImage } from "./uploaded-image";
 import type { Property } from "@/lib/security/buyer";
 export function Photo({
   image,
@@ -8,6 +9,16 @@ export function Photo({
   eager?: boolean;
   large?: boolean;
 }) {
+  if (image.src.startsWith("/media/"))
+    return (
+      <UploadedImage
+        key={image.src}
+        src={image.src}
+        alt={image.alt}
+        large={large || eager}
+        className="size-full object-cover"
+      />
+    );
   const small = image.src.replace(".webp", "-sm.webp");
   const medium = image.src.replace("-0.webp", "-0-md.webp");
   // Static WebP sizes are already optimised and work without a remote loader.

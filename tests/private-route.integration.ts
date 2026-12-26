@@ -1,3 +1,4 @@
+import { workspaceChecks } from "./workspace";
 import { founderChecks } from "./founder";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
@@ -363,5 +364,9 @@ test("production private-link route enforces access, privacy headers and generic
         await browser.close();
       }
     },
+  );
+  await t.test(
+    "founder workflow, protected media, isolated duplication, withdrawal and confirmed erasure",
+    () => workspaceChecks("http://127.0.0.1:" + port, db),
   );
 });
