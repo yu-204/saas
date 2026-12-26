@@ -15,6 +15,7 @@ export type Preferences = {
   scope: string;
   homes: { id: string; choice: Choice; restoreSaved: boolean }[];
   sent: boolean;
+  viewingStatus: "current" | "edited" | null;
 };
 export type Change =
   { action: "draft"; id: string; choice: Choice } | { action: "send" };

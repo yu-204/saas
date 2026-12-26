@@ -9,6 +9,7 @@ import {
   type Change,
 } from "@/lib/preferences";
 
+import { useViewingHistory } from "./use-viewing-history";
 import { ViewingDialog } from "./viewing-dialog";
 import type { BuyerCollection } from "@/lib/security/buyer";
 import type { Viewing, Receipt } from "@/lib/viewing";
@@ -190,25 +191,26 @@ export function usePreferences(privateLink: boolean) {
     send: "Couldn’t confirm submission.",
   };
   const error = failure && errors[failure];
-  const message =
-    error ||
-    (!saved
-      ? "Loading choices…"
-      : head?.action === "send"
-        ? "Sending…"
-        : head
-          ? volatile
-            ? "Saving… Keep this page open."
-            : "Saving…"
-          : review
-            ? "Changes from another tab. Review before sending."
-            : saved.sent
-              ? "Preferences sent"
-              : saved.revision
-                ? "Draft saved"
-                : "Changes save automatically");
+  const [requestState, setRequestState] = useState<"idle" | "saving" | "retry">(
+    "idle",
+  );
+  const savingRequest = requestState === "saving";
+  function statusMessage() {
+    if (error) return error;
+    if (savingRequest) return "Saving viewing request…";
+    if (!saved) return "Loading choices…";
+    if (head?.action === "send") return "Sending…";
+    if (head) return volatile ? "Saving… Keep this page open." : "Saving…";
+    if (review) return "Changes from another tab. Review before sending.";
+    if (requestState === "retry")
+      return "Check your viewing request. Reopen to retry.";
+    if (saved.viewingStatus === "current") return "Viewing requested";
+    if (saved.sent) return "Preferences sent";
+    return saved.revision ? "Draft saved" : "Changes save automatically";
+  }
   async function submitViewing(viewing: Viewing) {
     if (!saved || failure || head) throw new Error("409");
+    setRequestState("saving");
     try {
       const result = await request(
         privateLink,
@@ -216,9 +218,16 @@ export function usePreferences(privateLink: boolean) {
         saved,
       );
       if (!result.receipt) throw new Error("500");
+      setRequestState("idle");
       setState({ saved: result, queue: [] });
       return result.receipt;
     } catch (error) {
+      setRequestState(
+        error instanceof Error &&
+          ["400", "403", "404", "409"].includes(error.message)
+          ? "idle"
+          : "retry",
+      );
       if (error instanceof Error) {
         if (["403", "404"].includes(error.message))
           setState({ saved, queue: [], failure: "inactive" });
@@ -242,16 +251,19 @@ export function usePreferences(privateLink: boolean) {
   }
   return {
     submitViewing,
+    privateLink,
+    retryRequest: requestState === "retry",
     data,
     update,
-    disabled: !data || failure === "inactive",
-    message,
+    disabled: savingRequest || !data || failure === "inactive",
+    message: statusMessage(),
     error,
     retry: failure && failure !== "inactive" ? retry : undefined,
     pending: !!head,
     canSend:
       !!data &&
       !failure &&
+      !savingRequest &&
       !sending &&
       !data.sent &&
       (!!data.revision || !!head),
@@ -388,7 +400,7 @@ export function SendBar({
   controller: Controller;
   collection: BuyerCollection;
 }) {
-  const [open, setOpen] = useState(false);
+  const panel = useViewingHistory();
   const homes = c.data?.homes ?? [];
   const saved = homes.filter((h) => h.choice.status === "saved").length;
   const rejected = homes.filter((h) => h.choice.status === "rejected").length;
@@ -401,43 +413,53 @@ export function SendBar({
           <strong>
             {saved} saved · {rejected} rejected
           </strong>
+          {c.data?.viewingStatus === "edited" && <span>Viewing requested</span>}
           <SaveStatus controller={c} />
         </div>
         <div className="flex w-full gap-2 sm:w-auto">
-          <button
-            disabled={!c.canSend}
-            className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium sm:flex-auto sm:px-4 ${saved ? "border border-line" : "action"}`}
-            onClick={() => c.update({ action: "send" })}
-          >
-            {c.data?.sent ? (
-              <>
-                <Check size={17} />
-                Sent
-              </>
-            ) : (
-              <>
-                <Send size={16} />
-                Send my preferences
-              </>
-            )}
-          </button>
+          {c.data?.viewingStatus !== "current" && (
+            <button
+              disabled={!c.canSend}
+              className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium sm:flex-auto sm:px-4 ${saved ? "border border-line" : "action"}`}
+              onClick={() => c.update({ action: "send" })}
+            >
+              {c.data?.sent ? (
+                <>
+                  <Check size={17} />
+                  Sent
+                </>
+              ) : (
+                <>
+                  <Send size={16} />
+                  Send my preferences
+                </>
+              )}
+            </button>
+          )}
           {saved > 0 && (
             <button
               className="action min-h-11 flex-1 rounded-lg px-2 text-sm font-medium sm:flex-auto sm:px-5"
               disabled={c.disabled || c.pending || !!c.error}
-              onClick={() => setOpen(true)}
+              onClick={panel.open}
             >
-              Request a viewing
+              {c.retryRequest
+                ? "Reopen request"
+                : c.data?.viewingStatus
+                  ? "Request another viewing"
+                  : "Request a viewing"}
             </button>
           )}
         </div>
       </div>
-      {open && c.data && (
+      {panel.mounted && c.data && (
         <ViewingDialog
           collection={collection}
           data={c.data}
           submit={c.submitViewing}
-          close={() => setOpen(false)}
+          demo={!c.privateLink}
+          visible={panel.visible}
+          completed={panel.completed}
+          close={panel.close}
         />
       )}
     </footer>

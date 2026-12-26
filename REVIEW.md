@@ -468,3 +468,14 @@ Reviewed `3650c15` against PRODUCT.md v1.3: read the server, database, migration
 - One private link could not request against another collection or its homes. A revoked link was refused, including a retry of an earlier request. Private receipts carried no agent preview, and the link token did not appear in the server log.
 - Startup: the first `/demo` page took 0.03 s after a fresh start. The first private page took 1.3 s while the new database was created, and 0.4 s after a restart with an existing one. The earlier test timeout does not indicate a slow demo page.
 - Wording says requested, never confirmed. No email, admin or later-day feature. PRODUCT.md, earlier migrations and independent findings are unchanged.
+
+## Codex Day 4 corrections for independent retest
+
+Based on independent review 973000b. Day 4 remains unmerged.
+
+- **B3.** The viewing form and receipt share a history flow. X, Escape and Back to homes consume the panel entries once. The first Chromium run reproduced an exit on two native Back calls. A temporary history entry now absorbs the second traversal within 250 ms. Tests exercise both rapid native Back calls and double clicks on close controls, then verify the feed position and a subsequent normal Back to the landing page. Reopening preserves the viewing type, dates, selected time and note in memory. Reload returns to the feed without resubmitting or leaving an extra Back step. A delayed save still updates the feed when its response arrives after Back.
+- **W22.** After the database committed, Chromium dropped the response, closed the form, reopened it and retried. Both POSTs used the same key and returned the same receipt ID. Unfinished form state lasts for this page visit only. Notes and keys are absent from history and browser storage.
+- **W23.** The scoped PostgreSQL read distinguishes a viewing request from a shortlist submission and detects later draft edits. The footer shows “Viewing requested” after refresh. “Request another viewing” opens a fresh form and makes no submission until explicitly sent. Tests check another collection remains unaffected.
+- **W24.** Chromium checked the demo’s 12–15 March 2027 defaults, a changed 1–2 May 2027 heading and an undecided preview with no date in its heading. The production route suite now also opens an isolated private collection in Chromium, checks both sets of date inputs are empty and verifies the private receipt has no fictional preview.
+- **Scope.** W25 remains scheduled for Day 5. No migration or PRODUCT.md changes. Local Chromium and embedded PostgreSQL only. Safari, physical phones and hosted databases were not tested.
+- **Final checks.** Typecheck, ESLint, production build, 14 unit/database tests, 2 production route checks including the private browser test, 18 Chromium navigation and buyer-flow tests and git diff --check passed. npm audit reported zero known vulnerabilities.

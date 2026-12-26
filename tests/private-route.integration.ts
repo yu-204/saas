@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import next from "next";
+import { chromium } from "playwright-core";
 import { fixture } from "../lib/database/fixture";
 import { generateToken, hashToken } from "../lib/security/access";
 
@@ -219,6 +220,8 @@ test("production private-link route enforces access, privacy headers and generic
     preferences(active, 200, request),
   ]);
   assert.ok(one.receipt?.id);
+  assert.equal(one.viewingStatus, "current");
+  assert.equal((await preferences(replacement, 200)).viewingStatus, null);
   assert.equal(one.receipt.preview, undefined);
   assert.deepEqual(one.receipt, two.receipt);
   const sent = await preferences(active, 200, send);
@@ -234,6 +237,7 @@ test("production private-link route enforces access, privacy headers and generic
     reason: null,
   });
   assert.equal(skipped.sent, false);
+  assert.equal(skipped.viewingStatus, "edited");
   await preferences(active, 200, { ...send, revision: 2 });
   const db = await (
     process as NodeJS.Process & {
@@ -311,4 +315,48 @@ test("production private-link route enforces access, privacy headers and generic
   );
   await save({ access_token_hash: hashToken(replacement) });
   await preferences(active, 404, { ...draft, revision: 2 });
+
+  await t.test(
+    "private links read the existing request and never prefill demo dates",
+    async () => {
+      const browser = await chromium.launch({
+        executablePath: process.env.CHROMIUM_PATH ?? "/usr/bin/chromium",
+      });
+      try {
+        const page = await browser.newPage({
+          viewport: { width: 375, height: 740 },
+        });
+        page.setDefaultTimeout(6000);
+        await page.goto("http://127.0.0.1:" + port + "/c/" + replacement);
+        await page.getByText("Viewing requested", { exact: true }).waitFor();
+        await page.reload();
+        await page
+          .getByRole("button", { name: "Request another viewing" })
+          .click();
+        const form = page.getByRole("dialog");
+        for (const mode of ["Video", "In-person"]) {
+          await form.getByText(mode, { exact: true }).click();
+          assert.deepEqual(
+            await form
+              .locator('input[type="date"]')
+              .evaluateAll((inputs) =>
+                inputs.map((el) => (el as HTMLInputElement).value),
+              ),
+            ["", ""],
+          );
+        }
+        await form.getByLabel("Dates undecided").check();
+        await form.getByText("Send viewing request").click();
+        await form.getByText("In-person viewing requested").waitFor();
+        assert.doesNotMatch(
+          await form.innerText(),
+          /Fictional agent preview|James Wilson|confirmed/i,
+        );
+        await page.goBack();
+        await page.getByText("Viewing requested", { exact: true }).waitFor();
+      } finally {
+        await browser.close();
+      }
+    },
+  );
 });

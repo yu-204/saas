@@ -2,9 +2,9 @@
 
 Current Phase: Phase 1 — 7-Day Validation Build
 
-Current Day: Day 4 on day-4 from accepted main 3849640. Independent review pending.
+Current Day: Day 4 corrections on day-4 after independent review 973000b. Acceptance and merge pending retest.
 
-Development Hours Used: approximately 0.77 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, Day 3 about 14 minutes including corrections, Day 4 about 10 minutes, 24 h 14 min remaining)
+Development Hours Used: approximately 0.85 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, Day 3 about 14 minutes including corrections, Day 4 about 15 minutes including corrections, 24 h 9 min remaining)
 
 Cash Spent: £0 / £200
 
@@ -30,9 +30,11 @@ Sprint Progress
   - [x] W2 before Day 4 — Snapshot title, location, price and currency. Test that submitted fields stay immutable except status and email_sent_at.
   - [x] W4 before Day 4 — Scope idempotency keys and retries to the collection. Update the architecture and test isolation across collections.
   - [x] W5 before viewing requests — Test Zod and database rejection of inconsistent dates, request types and undecided flags.
-  - [x] F12–F14 implemented with a fictional preview only on /demo. Independent Day 4 review pending.
+  - [x] F12–F14 implemented with a fictional preview only on /demo. Database work accepted in the Day 4 review.
+  - [x] B3 and W22–W24 implemented for independent retest. See the latest Codex section in REVIEW.md.
 
 - [ ] Day 5 (4h): Private administration (agency branding, manual property entry, duplication, private links, agent summaries)
+  - [ ] W25 — Agree a sensible maximum trip length and enforce it in validation and PostgreSQL. Test both boundaries.
   - [ ] Derive agency scope for all admin reads and writes from verified sessions or server-checked records. Keep founder permissions separate. Agency login waits until after Day 7.
   - [ ] F17 through W3 — Preserve preferences on withdrawal. Resolve where budget, purpose and travel dates belong before Day 5.
   - [ ] F02 / W14 — Validate logo uploads and branding settings. Add background colour and approved heading font key in a new migration and update ARCHITECTURE.md. Prioritise F01–F06 and F15 within four hours.
@@ -82,9 +84,15 @@ F09–F11 implemented on day-3. Browser Back now closes details and restores the
 
 ## Day 4 handover
 
-Day 3 was accepted and merged. Day 4 is implemented on day-4 and awaits independent review. The first commit a8bfaa5 covers W18 and W7. Pending edits follow in 0cf10ec, then request integrity in a0e0265. Earlier milestones above are historical.
+Day 3 was accepted and merged. The first Day 4 review accepted the database work and identified B3 and W22–W25. The first commit a8bfaa5 covers W18 and W7. Pending edits follow in 0cf10ec, then request integrity in a0e0265. Earlier milestones above are historical.
 
 - Local PGlite applies migrations 0001–0004 and persists under .local/postgres. Day 3 JSON test data is left untouched. Use one local server and only fictional data. See README.md for the workflow.
 - Save homes, then choose Request a viewing. Video and in-person requests commit selected homes, feedback snapshots and availability before the receipt. Only /demo shows the fictional preview. Pilot pricing is plain text until Day 7.
 - Typecheck, lint, production build, 14 unit/database tests, production HTTP integration, 14 browser tests and a separate server restart check passed. See REVIEW.md for evidence.
 - No email, operational summary, administration, hosting or merge. Keep W3, W14, W20 and the other scheduled checks at their existing milestones.
+
+### Day 4 corrections awaiting independent retest
+
+B3 and W22–W24 are ready on day-4. The viewing form keeps unfinished edits and its retry key through close and reopen during the current page visit. Refresh discards unsent form details and reads saved viewing status from PostgreSQL. The demo alone prefills dates. See REVIEW.md for the navigation, retry, status and date evidence.
+
+Typecheck, lint, build, 14 unit/database tests, 2 production route checks and 18 Chromium buyer-flow tests passed. npm audit reported no known vulnerabilities. Stop for independent review. W25 remains on Day 5.

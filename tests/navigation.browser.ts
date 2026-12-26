@@ -403,6 +403,7 @@ test("video viewing with dates undecided requests a time without booking it", as
   await modal.getByText("Video viewing requested").waitFor();
   await modal.getByText("Dates undecided").waitFor();
   await modal.getByText("Fictional agent preview").waitFor();
+  assert.doesNotMatch(await modal.locator("h3").innerText(), /March|2027/);
   assert.doesNotMatch(await modal.innerText(), /confirmed/i);
 });
 
@@ -429,4 +430,159 @@ test("a stale viewing form waits for review and preserves availability", async (
   await modal.getByText("Send viewing request").click();
   await modal.getByText("Video viewing requested").waitFor();
   await modal.getByText(/Palm court apartment/).waitFor();
+});
+
+async function viewingForm(t: import("node:test").TestContext) {
+  const { page, button } = await demo(t);
+  await button(0).click();
+  await page.getByText("Draft saved").waitFor();
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.evaluate(() => scrollTo(0, 720));
+  const y = await page.evaluate(() => scrollY);
+  assert.ok(y > 0);
+  const open = page.getByRole("button", { name: "Request a viewing" });
+  await open.click();
+  const modal = page.getByRole("dialog");
+  await modal.waitFor();
+  async function inFeed() {
+    await modal.waitFor({ state: "hidden" });
+    assert.equal(page.url(), origin + "/demo");
+    await page.waitForFunction((pos) => Math.abs(scrollY - pos) < 2, y);
+  }
+  return { page, modal, open, inFeed };
+}
+
+test("viewing form Back, X, Escape and repeated close preserve the feed and edits", async (t) => {
+  const { page, modal, open, inFeed } = await viewingForm(t);
+  await modal.getByText("In-person", { exact: true }).click();
+  await modal.getByLabel("Arrival").fill("2027-05-01");
+  await modal.getByLabel("Departure").fill("2027-05-02");
+  await modal.getByLabel("morning").first().check();
+  await modal.locator("textarea").fill("Quiet street");
+  const x = modal.getByRole("button", { name: "Close viewing" });
+  for (const method of ["back", "x", "escape", "double", "browserDouble"]) {
+    if (method === "back") await page.goBack();
+    if (method === "x") await x.click();
+    if (method === "escape") await page.keyboard.press("Escape");
+    if (method === "double")
+      await x.evaluate((el: HTMLButtonElement) => {
+        el.click();
+        el.click();
+      });
+    if (method === "browserDouble")
+      await page.evaluate(() => {
+        history.back();
+        history.back();
+      });
+    await inFeed();
+    await open.click();
+    assert.equal(await modal.getByLabel("Arrival").inputValue(), "2027-05-01");
+    assert.ok(await modal.getByLabel("morning").first().isChecked());
+    assert.equal(await modal.locator("textarea").inputValue(), "Quiet street");
+  }
+  await modal.getByText("Send viewing request").click();
+  await modal.getByText("In-person viewing requested").waitFor();
+  assert.match(await modal.locator("h3").innerText(), /1–2 May 2027/);
+  await page.goBack();
+  await inFeed();
+  await page.getByText("Viewing requested", { exact: true }).waitFor();
+  await page.goBack();
+  await page.waitForURL(origin + "/");
+});
+
+test("refresh with a viewing form open returns to the feed without an orphan history entry", async (t) => {
+  const { page, modal, open, inFeed } = await viewingForm(t);
+  await modal.locator("textarea").fill("Unsent");
+  await page.reload();
+  await page.waitForFunction(() => !history.state?.viewingOpen);
+  await page.getByText("Draft saved").waitFor();
+  await inFeed();
+  await open.click();
+  await modal.waitFor();
+  await page.keyboard.press("Escape");
+  await inFeed();
+  await page.goBack();
+  await page.waitForURL(origin + "/");
+});
+
+test("Back during a save leaves one durable request and another requires explicit action", async (t) => {
+  const { page, modal, inFeed } = await viewingForm(t);
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let writes = 0;
+  await page.route(api, async (route) => {
+    if (route.request().method() === "POST") {
+      writes++;
+      await hold;
+    }
+    await route.continue();
+  });
+  await modal.getByLabel("Dates undecided").check();
+  await modal.getByText("Send viewing request").click();
+  try {
+    await modal.getByText("Saving request…").waitFor();
+    await page.goBack();
+    await inFeed();
+    await page.getByText("Saving viewing request…").waitFor();
+  } finally {
+    release();
+  }
+  const status = page.locator("footer [role=status]");
+  await status.getByText("Viewing requested").waitFor();
+  assert.equal(await modal.count(), 0);
+  await page.reload();
+  await status.getByText("Viewing requested").waitFor();
+  assert.equal(await page.getByText("Send my preferences").count(), 0);
+  await page.getByRole("button", { name: "Request another viewing" }).click();
+  assert.equal(writes, 1);
+  assert.equal(await modal.getByLabel("Dates undecided").isChecked(), false);
+  await modal.getByLabel("morning").first().check();
+  await modal.getByText("Send viewing request").click();
+  await modal.getByText("Video viewing requested").waitFor();
+  assert.equal(writes, 2);
+  await modal.getByText("Back to homes").evaluate((el: HTMLButtonElement) => {
+    el.click();
+    el.click();
+  });
+  await inFeed();
+  await page.goBack();
+  await page.waitForURL(origin + "/");
+});
+
+test("lost reply keeps the request key and receipt across close and reopen", async (t) => {
+  const { page, modal, inFeed } = await viewingForm(t);
+  assert.equal(
+    await modal.getByLabel("First available date").inputValue(),
+    "2027-03-12",
+  );
+  assert.equal(
+    await modal.getByLabel("Last available date").inputValue(),
+    "2027-03-15",
+  );
+  const attempts: { id: string; key: string }[] = [];
+  await page.route(api, async (route) => {
+    const response = await route.fetch();
+    attempts.push({
+      id: (await response.json()).receipt.id,
+      key: route.request().postDataJSON().viewing.key,
+    });
+    if (attempts.length === 1) await route.abort();
+    else await route.fulfill({ response });
+  });
+  await modal.getByLabel("afternoon").first().check();
+  await modal.locator("textarea").fill("Garden tour");
+  await modal.getByText("Send viewing request").click();
+  await modal.getByText("Retry request").waitFor();
+  await page.goBack();
+  await inFeed();
+  await page.getByRole("button", { name: "Reopen request" }).click();
+  assert.equal(await modal.locator("textarea").inputValue(), "Garden tour");
+  await modal.getByText("Retry request").click();
+  await modal.getByText("Video viewing requested").waitFor();
+  assert.equal(attempts.length, 2);
+  assert.deepEqual(attempts[0], attempts[1]);
+  await modal.getByText("Back to homes").click();
+  await inFeed();
 });

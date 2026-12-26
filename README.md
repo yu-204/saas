@@ -25,6 +25,8 @@ The public demo uses a 14-day HTTP-only cookie to isolate browsers. Each local p
 
 Save at least one home. Choose **Request a viewing**, select video or in-person and tick the saved homes to include. Choose dates and morning or afternoon availability in Marrakech local time, or choose **Dates undecided**. The optional note is limited to 500 characters. Use **Send viewing request** to save the request. The public demo shows a fictional agent preview. Private links receive only a buyer receipt. The agent still needs to arrange the time.
 
+The demo starts with 12–15 March 2027. Private forms start with blank dates. Closing and reopening an unfinished form keeps edits and the retry key in memory during that page visit. Refresh returns to the feed and discards unsent form details. A saved viewing request remains visible after refresh. Choose **Request another viewing** to start a separate request.
+
 [Viewing form](docs/demo/viewing-375.png) · [Fictional preview](docs/demo/requested-375.png)
 
 ## Local PostgreSQL
@@ -43,7 +45,7 @@ npm run test:routes
 
 For browser tests, run `npm start -- -H 127.0.0.1 -p 3001` after the build, then `npm run test:browser` in another terminal. Set CHROMIUM_PATH if Chromium is outside /usr/bin/chromium. TEST_ORIGIN overrides the local test URL.
 
-Run the route test after building. It starts the production app on a temporary loopback port with an isolated link store. Tests use Node and embedded PostgreSQL (PGlite), including temporary Supabase role names. The SQL migration assumes those roles exist. No hosted migrations have run. Composite foreign keys ensure agency membership and request snapshots reference the same collection. Positions 1–15 limit each collection. All seven tables use default-deny RLS. The local adapter checks access on each operation and sets an explicit expiry at creation. The route tests deliberately trigger storage errors to verify safe failures.
+Run the route test after building. Its private-link browser check also requires Chromium. It starts the production app on a temporary loopback port with an isolated link store. Tests use Node and embedded PostgreSQL (PGlite), including temporary Supabase role names. The SQL migration assumes those roles exist. No hosted migrations have run. Composite foreign keys ensure agency membership and request snapshots reference the same collection. Positions 1–15 limit each collection. All seven tables use default-deny RLS. The local adapter checks access on each operation and sets an explicit expiry at creation. The route tests deliberately trigger storage errors to verify safe failures.
 
 ## Handover
 

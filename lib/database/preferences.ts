@@ -43,6 +43,17 @@ async function view(tx: Transaction, s: State): Promise<Preferences> {
  where cp.collection_id=$1 order by cp.sort_order`,
     [s.scope],
   );
+  const latest = await tx.query<{ edited: boolean }>(
+    `select exists(
+       select 1 from collection_properties cp
+       join feedback f on f.collection_property_id=cp.id
+       where cp.collection_id=r.collection_id and f.updated_at>r.created_at
+     ) as edited
+     from viewing_requests r where r.collection_id=$1
+     and r.request_type in ('video','in_person')
+     order by r.created_at desc limit 1`,
+    [s.scope],
+  );
   const sent = await tx.query(
     "select id from viewing_requests where collection_id=$1 and idempotency_key=$2",
     [s.scope, shortlistKey(s)],
@@ -51,6 +62,11 @@ async function view(tx: Transaction, s: State): Promise<Preferences> {
     scope: s.scope,
     revision: s.revision,
     sent: !!sent.rows.length,
+    viewingStatus: latest.rows.length
+      ? latest.rows[0].edited
+        ? "edited"
+        : "current"
+      : null,
     homes: rows.map(({ id, status, reason, restoreSaved }) => ({
       id,
       restoreSaved,

@@ -14,6 +14,20 @@ function labelDay(day: string, zone: string) {
     year: "numeric",
   }).format(new Date(day + "T12:00:00Z"));
 }
+function tripDates(arrival: string, departure: string, zone: string) {
+  const format = new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone,
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  return format
+    .formatRange(
+      new Date(arrival + "T12:00:00Z"),
+      new Date(departure + "T12:00:00Z"),
+    )
+    .replace(/\s*–\s*/g, "–");
+}
 const kinds = { video: "Video", in_person: "In-person" };
 function Payoff({ receipt, zone }: { receipt: Receipt; zone: string }) {
   const p = receipt.preview;
@@ -37,7 +51,10 @@ function Payoff({ receipt, zone }: { receipt: Receipt; zone: string }) {
             Fictional agent preview
           </p>
           <h3 className="text-lg">
-            James Wilson · Marrakech viewing trip · 12–15 March 2027
+            James Wilson · Marrakech viewing trip
+            {p.arrival && p.departure
+              ? " · " + tripDates(p.arrival, p.departure, zone)
+              : ""}
           </h3>
           <div>
             <h4>Selected homes</h4>
@@ -104,9 +121,20 @@ type Props = {
   collection: BuyerCollection;
   data: Preferences;
   submit: (v: Viewing) => Promise<Receipt>;
+  demo: boolean;
+  visible: boolean;
+  completed: () => void;
   close: () => void;
 };
-export function ViewingDialog({ collection, data, submit, close }: Props) {
+export function ViewingDialog({
+  collection,
+  data,
+  submit,
+  close,
+  demo,
+  visible,
+  completed,
+}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const zone = collection.timezone;
   const today = destinationDay(zone);
@@ -115,8 +143,8 @@ export function ViewingDialog({ collection, data, submit, close }: Props) {
     .filter((h) => h.choice.status === "saved");
   const [selected, setSelected] = useState(() => homes.map((h) => h.id));
   const [kind, setKind] = useState<Viewing["kind"]>("video");
-  const [arrival, setArrival] = useState("");
-  const [departure, setDeparture] = useState("");
+  const [arrival, setArrival] = useState(demo ? "2027-03-12" : "");
+  const [departure, setDeparture] = useState(demo ? "2027-03-15" : "");
   const [undecided, setUndecided] = useState(false);
   const [slots, setSlots] = useState<Viewing["slots"]>([]);
   const [offset, setOffset] = useState(0);
@@ -128,16 +156,17 @@ export function ViewingDialog({ collection, data, submit, close }: Props) {
   const attempt = useRef<{ signature: string; key: string } | null>(null);
   const locked = useRef(false);
   useEffect(() => {
+    if (!visible) return;
     const el = dialog.current!;
     el.showModal();
     return () => el.close();
-  }, []);
+  }, [visible]);
   useEffect(() => {
-    if (receipt) {
+    if (visible && receipt) {
       dialog.current?.querySelector<HTMLElement>("h2")?.focus();
       dialog.current?.scrollTo(0, 0);
     }
-  }, [receipt]);
+  }, [receipt, visible]);
   const datesReady =
     arrival >= today &&
     departure >= arrival &&
@@ -169,7 +198,12 @@ export function ViewingDialog({ collection, data, submit, close }: Props) {
       departure: undecided ? null : departure,
       slots: undecided ? [] : slots,
     };
-    const signature = JSON.stringify(payload);
+    const signature = JSON.stringify({
+      ...payload,
+      note: note.trim(),
+      selected: [...chosen].sort(),
+      slots: payload.slots.map((s) => s.day + s.period).sort(),
+    });
     if (attempt.current?.signature !== signature)
       attempt.current = { signature, key: crypto.randomUUID() };
     locked.current = true;
@@ -178,6 +212,7 @@ export function ViewingDialog({ collection, data, submit, close }: Props) {
     setRetry(false);
     try {
       setReceipt(await submit({ ...payload, key: attempt.current.key }));
+      completed();
     } catch (e) {
       const status = e instanceof Error ? e.message : "";
       if (status === "409") {
@@ -201,6 +236,7 @@ export function ViewingDialog({ collection, data, submit, close }: Props) {
       setBusy(false);
     }
   }
+  if (!visible) return null;
   return (
     <dialog
       ref={dialog}
