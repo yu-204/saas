@@ -479,3 +479,26 @@ Based on independent review 973000b. Day 4 remains unmerged.
 - **W24.** Chromium checked the demo’s 12–15 March 2027 defaults, a changed 1–2 May 2027 heading and an undecided preview with no date in its heading. The production route suite now also opens an isolated private collection in Chromium, checks both sets of date inputs are empty and verifies the private receipt has no fictional preview.
 - **Scope.** W25 remains scheduled for Day 5. No migration or PRODUCT.md changes. Local Chromium and embedded PostgreSQL only. Safari, physical phones and hosted databases were not tested.
 - **Final checks.** Typecheck, ESLint, production build, 14 unit/database tests, 2 production route checks including the private browser test, 18 Chromium navigation and buyer-flow tests and git diff --check passed. npm audit reported zero known vulnerabilities.
+
+## Day 4 — Independent retest (26 December 2026)
+
+Retested `f5a979f` after reading the full change, rerunning every check and repeating the original failure tests with new ones in Chromium. No physical phone, Safari or hosted database was tested.
+
+**Decision: Day 4 accepted. No blockers. `day-4` is approved to merge into `main`, including this review.**
+
+### Closed after retest
+
+- **B3 — closed.** Back closed the form and the confirmation, returned to the same scroll position and kept the typed note. Two Backs together or 150 ms apart stayed in the shortlist. X, Escape and double Escape left no extra Back step. Refresh with the form or confirmation open returned to the feed, and one Back then left normally. Browser Forward did not trap the buyer. Back during a slow save showed "Viewing requested" once it finished.
+- **W22 — closed.** After a lost reply, closing, reopening and sending again stored one request. If the buyer refreshed instead, the page read the saved request from the database and showed "Viewing requested".
+- **W23 — closed.** "Viewing requested" remained after refresh and after later edits. A further request started from an empty form as "Request another viewing".
+- **W24 — closed.** The demo opened with 12–15 March 2027. Changed dates produced a matching heading, and undecided dates produced none. Private forms started blank with no fictional preview.
+
+### Still open
+
+- **Day 5:** W3, W14 and W25. **Before hosting:** W20 and rerunning the database tests on the hosted driver. **W9, W10 and W13** are unchanged.
+- **Before the first pilot:** check Back, the viewing form and date entry on a real iPhone and a real Android phone. Browser history handling differs on devices and has only been tested in desktop Chromium.
+
+### Verified
+
+- Typecheck, lint, 14 of 14 tests, 2 of 2 route tests, 18 of 18 browser tests and build passed. The route tests first failed here only because they now need the Chromium path set, as README.md explains.
+- No page errors, and no horizontal overflow at 320 px. No migration, dependency or PRODUCT.md change, and no Day 5 feature. Earlier independent findings are unchanged.
