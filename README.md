@@ -71,3 +71,7 @@ See [status](STATUS.md) and [review](REVIEW.md). The data layer maps only buyer 
 | [Tests](tests/) and [scripts](scripts/) | Automated checks and local demo link creation |
 
 ![Desktop buyer demo](docs/demo/demo-1440.jpg)
+
+## Local founder access
+
+On a trusted local machine run `npm run --silent founder` once and save the displayed random key in a password manager. This command rotates the key, invalidating prior sessions. Never paste the output into Git, chat or shared logs. Only a digest is written to ignored .local/founder.sha256. Visit /login on the loopback server. The founder session expires after eight hours, on sign-out, key rotation or server restart. No hosted account or default credential exists. Keep this single-process environment local and fictional.

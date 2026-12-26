@@ -502,3 +502,9 @@ Retested `f5a979f` after reading the full change, rerunning every check and repe
 
 - Typecheck, lint, 14 of 14 tests, 2 of 2 route tests, 18 of 18 browser tests and build passed. The route tests first failed here only because they now need the Chromium path set, as README.md explains.
 - No page errors, and no horizontal overflow at 320 px. No migration, dependency or PRODUCT.md change, and no Day 5 feature. Earlier independent findings are unchanged.
+
+## Codex Day 5 implementation evidence
+
+### F01 first
+
+Local founder login is disabled until a random key is provisioned. Only its SHA-256 digest is stored under ignored .local. The server holds hashed, expiring session records. Production route tests checked the page, session read and logout against missing, invented, server-expired, signed-out and rotated credentials. Cross-site and missing-header writes failed. Typecheck, lint, production build and all three production route checks passed. No hosted service or spending.

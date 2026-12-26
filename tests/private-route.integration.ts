@@ -1,3 +1,4 @@
+import { founderChecks } from "./founder";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -39,6 +40,10 @@ test("production private-link route enforces access, privacy headers and generic
   const address = server.address();
   assert.ok(address && typeof address === "object");
   const port = address.port;
+  await t.test(
+    "founder-only pages, reads and writes reject missing, forged, expired and revoked sessions",
+    () => founderChecks("http://127.0.0.1:" + port),
+  );
   const active = generateToken();
   const store = {
     access_token_hash: hashToken(active),

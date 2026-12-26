@@ -2,7 +2,7 @@
 
 Current Phase: Phase 1 — 7-Day Validation Build
 
-Current Day: Day 4 corrections on day-4 after independent review 973000b. Acceptance and merge pending retest.
+Current Day: Day 5 on day-5 from accepted main cd115ba. Independent review pending.
 
 Development Hours Used: approximately 0.85 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, Day 3 about 14 minutes including corrections, Day 4 about 15 minutes including corrections, 24 h 9 min remaining)
 
@@ -23,7 +23,7 @@ Sprint Progress
   - [x] W5 before feedback work — Validate rejection reasons and status combinations in Zod and PostgreSQL with negative tests.
   - [x] Independent retest of B2 (queued edits, Retry and conflicts), W17 (repeated Back) and W19 (keyboard focus).
 
-- [ ] Day 4 (4h): Viewing requests (video/in-person, optional dates, local time, confirmation + two-sided demo payoff)
+- [x] Day 4 (4h): Viewing requests (video/in-person, optional dates, local time, confirmation + two-sided demo payoff)
   - [x] **First, W18 and W7.** Build the PostgreSQL adapter against existing migrations and test locally in PGlite. Scope every query to the collection and use transactions for revision checks. Test missing links separately from storage faults. Return generic 5xx errors and log faults without tokens. Document in ARCHITECTURE.md how each explicit preference submission becomes a retained `shortlist_only` request.
   - [x] W21 — Restore pending choices by collection after a quick exit and discard pending counts on denial.
   - [x] F17 through W2 — Test that updating a property or marking it unavailable preserves historical preferences.
@@ -34,6 +34,7 @@ Sprint Progress
   - [x] B3 and W22–W24 implemented for independent retest. See the latest Codex section in REVIEW.md.
 
 - [ ] Day 5 (4h): Private administration (agency branding, manual property entry, duplication, private links, agent summaries)
+  - [x] F01 — Local founder-only sign-in and server-side session verification. See README.md.
   - [ ] W25 — Agree a sensible maximum trip length and enforce it in validation and PostgreSQL. Test both boundaries.
   - [ ] Derive agency scope for all admin reads and writes from verified sessions or server-checked records. Keep founder permissions separate. Agency login waits until after Day 7.
   - [ ] F17 through W3 — Preserve preferences on withdrawal. Resolve where budget, purpose and travel dates belong before Day 5.

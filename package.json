@@ -10,7 +10,8 @@
     "test": "tsx --test tests/*.test.ts",
     "link": "tsx scripts/link.ts",
     "test:routes": "tsx --test tests/private-route.integration.ts",
-    "test:browser": "tsx --test tests/navigation.browser.ts"
+    "test:browser": "tsx --test tests/navigation.browser.ts",
+    "founder": "tsx scripts/founder.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
