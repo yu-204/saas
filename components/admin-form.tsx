@@ -94,3 +94,27 @@ export function AdminForm({
     </form>
   );
 }
+
+export function WorkspaceNavigation({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <aside>
+      <div className="md:hidden">
+        <button
+          className="secondary mb-2 w-full"
+          aria-controls="workspace-menu"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? "Close navigation" : "Agencies and collections"}
+        </button>
+      </div>
+      <div
+        id="workspace-menu"
+        className={`panel space-y-5 ${open ? "" : "hidden md:block"}`}
+      >
+        {children}
+      </div>
+    </aside>
+  );
+}

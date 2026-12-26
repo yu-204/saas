@@ -1,7 +1,7 @@
 import "./admin.css";
 import { workspace, type Workspace } from "@/lib/database/workspace";
 import { FounderForm } from "@/components/founder";
-import { AdminForm } from "@/components/admin-form";
+import { AdminForm, WorkspaceNavigation } from "@/components/admin-form";
 import { AgencyForm, GroupForm, HomeForm } from "./forms";
 
 type Query = { agency?: string; collection?: string; view?: string };
@@ -152,7 +152,7 @@ function CollectionTools({ data }: { data: Workspace }) {
         )}
         {homes.map((h) => (
           <div key={h.membership} className="row border-t border-line pt-3">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="flex min-w-0 flex-[1_1_220px] items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={h.image}
@@ -278,13 +278,15 @@ export default async function Admin({
             <strong className="font-heading text-2xl tracking-tight text-forest">
               Viewfolio
             </strong>
-            <span className="chip">Founder workspace</span>
+            <span className="hidden sm:block">
+              <span className="chip">Founder workspace</span>
+            </span>
           </div>
           <FounderForm logout />
         </div>
       </header>
       <main className="wrap grid items-start gap-6 py-6 md:grid-cols-[260px_minmax(0,1fr)] lg:gap-9 lg:py-10">
-        <aside className="panel space-y-5">
+        <WorkspaceNavigation>
           <nav aria-label="Agencies">
             <p className="eyebrow mb-2">Agencies</p>
             {data.agencies.map((item) => (
@@ -345,7 +347,7 @@ export default async function Admin({
           >
             Agency settings
           </a>
-        </aside>
+        </WorkspaceNavigation>
         <section className="min-w-0 space-y-5">
           <div className="row">
             <div>

@@ -1,3 +1,4 @@
+import { headingFonts } from "./theme";
 import { z } from "zod";
 export class InputError extends Error {}
 const text = (max: number) =>
@@ -35,6 +36,8 @@ const schema = z.discriminatedUnion("action", [
       (v) => v === "UTC" || Intl.supportedValuesOf("timeZone").includes(v),
     ),
     accent: colour,
+    background: colour,
+    font: z.enum(headingFonts),
     logo: file.optional(),
     portrait: file.optional(),
   }),

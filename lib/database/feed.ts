@@ -48,6 +48,8 @@ type Header = {
   logo_url: string | null;
   agent_photo_url: string | null;
   brand_colour: string | null;
+  background_colour: string;
+  heading_font: string;
   agent_name: string;
   timezone: string;
   buyer_reference: string;
@@ -77,7 +79,7 @@ export async function feed(
   const {
     rows: [a],
   } = await tx.query<Header>(
-    `select a.name,a.logo_url,a.agent_photo_url,a.brand_colour,a.agent_name,a.timezone,
+    `select a.name,a.logo_url,a.agent_photo_url,a.brand_colour,a.background_colour,a.heading_font,a.agent_name,a.timezone,
  c.buyer_reference,c.destination_label,c.language,c.introduction
  from collections c join agencies a on a.id=c.agency_id where c.id=$1`,
     [scope],

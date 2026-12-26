@@ -12,6 +12,8 @@ export type Agency = {
   logo_url: string | null;
   agent_photo_url: string | null;
   brand_colour: string;
+  background_colour: string;
+  heading_font: string;
   notification_email: string;
   default_language: string;
   timezone: string;
@@ -65,7 +67,7 @@ export async function workspace(agencyId?: string, collectionId?: string) {
   const db = await database();
   const data = await db.transaction(async (tx) => {
     const { rows: agencies } = await tx.query<Agency>(
-      `select id,name,agent_name,logo_url,agent_photo_url,brand_colour,notification_email,default_language,timezone from agencies where managed order by created_at`,
+      `select id,name,agent_name,logo_url,agent_photo_url,brand_colour,background_colour,heading_font,notification_email,default_language,timezone from agencies where managed order by created_at`,
     );
     const agency = agencyId
       ? agencies.find((a) => a.id === agencyId)

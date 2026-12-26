@@ -5,6 +5,7 @@ const fonts = {
   playfair: "Playfair Display Variable",
   lora: "Lora Variable",
 };
+export const headingFonts = Object.keys(fonts) as (keyof typeof fonts)[];
 type Branding = {
   logo_url?: string | null;
   brand_colour?: string | null;

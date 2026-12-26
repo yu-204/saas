@@ -138,6 +138,20 @@ test("PostgreSQL rejects invalid requests and protects historical submissions pe
     2,
   );
   assert.equal((await db.query("select from feedback")).rows.length, 2);
+  await assert.rejects(
+    db.exec("update agencies set heading_font='outside-list'"),
+    { code: "23514" },
+  );
+  await assert.rejects(db.exec("update agencies set background_colour='red'"), {
+    code: "23514",
+  });
+  for (const role of ["authenticated", "anon"]) {
+    await db.exec("set role " + role);
+    await assert.rejects(db.exec("select * from agency_images"), {
+      code: "42501",
+    });
+    await db.exec("reset role");
+  }
   await db.exec("set role anon");
   await assert.rejects(db.exec("select erase_collection(gen_random_uuid())"), {
     code: "42501",

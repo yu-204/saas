@@ -516,3 +516,13 @@ Local founder login is disabled until a random key is provisioned. Only its SHA-
 - Erasure checks founder access and a collection-specific typed confirmation. Chromium cancelled the final prompt and verified the summary remained intact, then accepted it. Direct database checks found no collection, demo visitor copy, feedback, membership, request or snapshot for the erased collection. The duplicate remained usable. Anonymous SQL execution is denied.
 - Arrival and departure both offer availability, so the limit counts both. Zod and migration 0006 accept 90 days and reject 91 and a departure in 9999. Existing immutable submissions are not rewritten.
 - Upload tests cover JPEG, PNG, WebP, mismatched MIME, truncated content, disguised SVG, excess size and stripping EXIF including GPS. Private media denied an anonymous read before publication. The gallery test opens the dialog before checking visible image dimensions to allow lazy loading.
+
+### W14 and final Day 5 checks
+
+The two-agency test compared Solara’s default theme with a second fictional agency using an uploaded logo, portrait, light accent, dark background and Lora. Both public and private HTML matched the selected agency, and Chromium checked the computed private heading font and page background. Invalid font keys and colours failed at the API and database. Replaced and revoked private links could no longer fetch private media.
+
+The protected summary fit 320, 430, 1280 and 1920 px. A separate Chromium inspection checked the founder overview, agency form, property form and demo at 320 px. Mobile navigation collapses to leave the selected collection in view. See the [workspace](docs/demo/founder-workspace.png), [settings](docs/demo/agency-settings.png) and [mobile view](docs/demo/founder-mobile.png).
+
+Local production checks used temporary credentials and fictional records. The route suite deliberately generated generic storage failures for W7. Only desktop Chromium and local PostgreSQL were exercised. Real devices, hosted storage, shared sessions and W20 remain outstanding before their scheduled milestones.
+
+Typecheck, ESLint, production build, 15 unit and database tests, 4 production integration checks, 18 Chromium buyer tests and git diff --check passed. npm audit reported zero known vulnerabilities. Cost £0. Independent review pending.

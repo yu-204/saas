@@ -24,10 +24,34 @@ export async function workspaceChecks(origin: string, db: PGlite) {
     await admin.getByLabel("Founder key").fill(key);
     await admin.getByText("Sign in", { exact: true }).click();
     await admin.getByText("Founder workspace", { exact: true }).waitFor();
+    await admin.setViewportSize({ width: 320, height: 760 });
+    const menu = admin.getByRole("button", {
+      name: "Agencies and collections",
+    });
+    await menu.click();
+    await admin.getByRole("link", { name: "+ New agency" }).waitFor();
+    await admin.getByRole("button", { name: "Close navigation" }).click();
+    await admin.setViewportSize({ width: 1280, height: 900 });
+    const originalDemo = await (await fetch(origin + "/demo")).text();
+    assert.match(originalDemo, /Solara Homes/);
+    assert.match(originalDemo, /DM Sans Variable/);
+    assert.doesNotMatch(originalDemo, /Ochre Test Homes/);
     await admin.getByRole("link", { name: "+ New agency" }).click();
+    for (const width of [320, 430, 1280]) {
+      await admin.setViewportSize({ width, height: 900 });
+      assert.ok(
+        await admin.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        "settings overflow " + width,
+      );
+    }
     await admin.getByLabel("Agency name").fill("Ochre Test Homes");
     await admin.getByLabel("Agent name").fill("Mina");
     await admin.getByLabel("Notification email").fill("mina@example.invalid");
+    await admin.getByLabel("Brand accent").fill("#fae2a1");
+    await admin.getByLabel("Page background").fill("#222032");
+    await admin.getByLabel("Heading font").selectOption("lora");
     const bytes = await sharp({
       create: { width: 600, height: 400, channels: 3, background: "#b76a4e" },
     })
@@ -99,6 +123,24 @@ export async function workspaceChecks(origin: string, db: PGlite) {
         agency: string;
       };
     }
+    const settings = {
+      agency,
+      name: "Ochre Test Homes",
+      agent: "Mina",
+      email: "mina@example.invalid",
+      language: "en",
+      timezone: "Africa/Casablanca",
+      accent: "#fae2a1",
+      background: "#222032",
+      font: "lora",
+    };
+    await post(
+      "agency",
+      { ...settings, font: "url(https://example.invalid)" },
+      400,
+    );
+    await post("agency", { ...settings, background: "pink" }, 400);
+    await post("agency", { ...settings, name: "Ochre Test Homes" });
     await post("link", { ...scope, agency: randomUUID() }, 400);
     await post("publish", scope, 400);
     await post(
@@ -111,6 +153,8 @@ export async function workspaceChecks(origin: string, db: PGlite) {
         language: "en",
         timezone: "Africa/Casablanca",
         accent: "#163D34",
+        font: "lora",
+        background: "#222032",
         logo: new Blob(["<svg/>"], { type: "image/png" }),
       },
       400,
@@ -133,6 +177,9 @@ export async function workspaceChecks(origin: string, db: PGlite) {
       const html = await response.text();
       for (const value of [
         "Ochre Test Homes",
+        "#fae2a1",
+        "#222032",
+        "Lora Variable",
         "River",
         "Lemon courtyard",
         "Mina",
@@ -157,6 +204,17 @@ export async function workspaceChecks(origin: string, db: PGlite) {
     buyer.on("pageerror", (e) => errors.push(e.name));
     await buyer.goto(privateUrl);
     await buyer.getByText("Changes save automatically").waitFor();
+    assert.match(
+      await buyer.locator("h1").evaluate((h) => getComputedStyle(h).fontFamily),
+      /Lora/,
+    );
+    assert.equal(
+      await buyer
+        .locator(".buyer")
+        .first()
+        .evaluate((h) => getComputedStyle(h).backgroundColor),
+      "rgb(34, 32, 50)",
+    );
     await buyer.getByRole("button", { name: "View Lemon courtyard" }).click();
     await buyer.getByRole("dialog").waitFor();
     await buyer.waitForFunction(
@@ -228,6 +286,10 @@ export async function workspaceChecks(origin: string, db: PGlite) {
         note: "Quiet visit",
       },
     };
+    await write(
+      { ...request, viewing: { ...request.viewing, departure: "2027-06-10" } },
+      400,
+    );
     await write(request);
     await write({
       ...edit,
@@ -258,6 +320,18 @@ export async function workspaceChecks(origin: string, db: PGlite) {
         assert.ok(html.includes(label), label);
     };
     await checkHistory();
+    await admin.goto(summary);
+    await admin.getByText("Quiet visit").waitFor();
+    for (const width of [320, 430, 1280, 1920]) {
+      await admin.setViewportSize({ width, height: 820 });
+      assert.ok(
+        await admin.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        "summary overflow " + width,
+      );
+    }
+    await admin.setViewportSize({ width: 1280, height: 900 });
     const after = await post("duplicate", { ...fields, buyer: "Maple" });
     const copied = await post("link", { agency, collection: after.collection });
     const fresh = await prefs({
@@ -269,7 +343,47 @@ export async function workspaceChecks(origin: string, db: PGlite) {
     assert.equal(fresh.homes.length, 1);
     assert.notEqual(fresh.homes[0].id, edit.id);
     assert.equal(fresh.homes[0].choice.status, "neutral");
+    const oldToken = copied.link.split("/").pop();
+    const rotated = await post("link", {
+      agency,
+      collection: after.collection,
+    });
+    assert.equal((await fetch(origin + copied.link)).status, 404);
+    assert.equal(
+      (
+        await fetch(origin + home.image, {
+          headers: { authorization: "Bearer " + oldToken },
+        })
+      ).status,
+      404,
+    );
+    await post("revoke", { agency, collection: after.collection });
+    assert.equal((await fetch(origin + rotated.link)).status, 403);
+    assert.equal(
+      (
+        await fetch(origin + home.image, {
+          headers: { authorization: "Bearer " + rotated.link.split("/").pop() },
+        })
+      ).status,
+      404,
+    );
     await post("withdraw", { ...second, membership: home.id }, 400);
+    const {
+      rows: [originalAgency],
+    } = await db.query<{ id: string }>(
+      "select id from agencies where managed and id<>$1 limit 1",
+      [agency],
+    );
+    await post(
+      "erase",
+      { ...scope, agency: originalAgency.id, confirmation: "ERASE River" },
+      400,
+    );
+    assert.equal(
+      (await fetch(summary.replace(agency, originalAgency.id), { headers }))
+        .status,
+      404,
+    );
     await post("publish", { ...scope, fictional: "yes" });
     await safePage(origin + "/demo");
     const visitor = await fetch(origin + "/api/preferences/demo");

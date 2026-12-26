@@ -133,18 +133,20 @@ export async function manage(
         input.language,
         input.timezone,
         input.accent,
+        input.background,
+        input.font,
       ];
       const {
         rows: [row],
       } = input.agency
         ? await tx.query<{ id: string }>(
-            `update agencies set name=$1,agent_name=$2,notification_email=$3,default_language=$4,timezone=$5,brand_colour=$6
- where id=$7 and managed returning id`,
+            `update agencies set name=$1,agent_name=$2,notification_email=$3,default_language=$4,timezone=$5,brand_colour=$6,background_colour=$7,heading_font=$8
+ where id=$9 and managed returning id`,
             [...values, input.agency],
           )
         : await tx.query<{ id: string }>(
-            `insert into agencies(name,agent_name,notification_email,default_language,timezone,brand_colour,managed)
- values($1,$2,$3,$4,$5,$6,true) returning id`,
+            `insert into agencies(name,agent_name,notification_email,default_language,timezone,brand_colour,background_colour,heading_font,managed)
+ values($1,$2,$3,$4,$5,$6,$7,$8,true) returning id`,
             values,
           );
       if (!row) throw new InputError("Agency unavailable.");

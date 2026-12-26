@@ -1,3 +1,4 @@
+import { headingFonts } from "@/lib/security/theme";
 import type { Agency, Group } from "@/lib/database/workspace";
 import { AdminForm } from "@/components/admin-form";
 
@@ -110,6 +111,32 @@ export function AgencyForm({ data: a }: { data?: Agency }) {
             name="accent"
             defaultValue={a?.brand_colour ?? "#163d34"}
           />
+        </label>
+        <label>
+          Page background
+          <input
+            type="color"
+            name="background"
+            defaultValue={a?.background_colour ?? "#f8f8f5"}
+          />
+        </label>
+        <label>
+          Heading font
+          <select name="font" defaultValue={a?.heading_font ?? "dm-sans"}>
+            {headingFonts.map((key) => (
+              <option key={key} value={key}>
+                {
+                  {
+                    "dm-sans": "DM Sans",
+                    inter: "Inter",
+                    playfair: "Playfair Display",
+                    montserrat: "Montserrat",
+                    lora: "Lora",
+                  }[key]
+                }
+              </option>
+            ))}
+          </select>
         </label>
       </div>
       <div className="pair">

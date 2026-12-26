@@ -4,7 +4,7 @@ Current Phase: Phase 1 — 7-Day Validation Build
 
 Current Day: Day 5 on day-5 from accepted main cd115ba. Independent review pending.
 
-Development Hours Used: approximately 0.85 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, Day 3 about 14 minutes including corrections, Day 4 about 15 minutes including corrections, 24 h 9 min remaining)
+Development Hours Used: approximately 1.17 / 25 hours (Day 1 about 10 minutes, Day 2 about 12 minutes, Day 3 about 14 minutes including corrections, Day 4 about 15 minutes including corrections, Day 5 about 19 minutes, 23 h 50 min remaining)
 
 Cash Spent: £0 / £200
 
@@ -34,13 +34,14 @@ Sprint Progress
   - [x] B3 and W22–W24 implemented for independent retest. See the latest Codex section in REVIEW.md.
 
 - [ ] Day 5 (4h): Private administration (agency branding, manual property entry, duplication, private links, agent summaries)
+  - [ ] Independent Day 5 review and approval before merge.
   - [x] F01 — Local founder-only sign-in and server-side session verification. See README.md.
   - [x] F02–F06 and F15 — Founder forms, collection duplication, manual property entry, private links and protected submissions. W14 settings follow separately.
-  - [x] W25 — Agree a sensible maximum trip length and enforce it in validation and PostgreSQL. Test both boundaries.
+  - [x] W25 — Zod and PostgreSQL enforce 90 calendar days including arrival and departure. Boundary tests passed.
   - [x] Derive agency scope for all admin reads and writes from verified sessions or server-checked records. Keep founder permissions separate. Agency login waits until after Day 7.
-  - [x] F17 through W3 — Preserve preferences on withdrawal. Resolve where budget, purpose and travel dates belong before Day 5.
-  - [ ] F02 / W14 — Validate logo uploads and branding settings. Add background colour and approved heading font key in a new migration and update ARCHITECTURE.md. Prioritise F01–F06 and F15 within four hours.
-  - [x] W3 before Day 5 — Document and test whole-collection erasure and property withdrawal while preserving submitted requests on withdrawal.
+  - [x] F17 through W3 — Preserve preferences on withdrawal. Budget, purpose and visit dates use the existing intro note.
+  - [x] F02 / W14 — Verified agency upload controls, accent and background colours and approved heading fonts. See migration 0008 and ARCHITECTURE.md.
+  - [x] W3 — Document and test whole-collection erasure and property withdrawal while preserving submitted requests on withdrawal.
 
 - [ ] **After Day 5, before outreach** — [Stopwatch test](docs/briefs/PILOT_TEST.md). Time the founder and an unfamiliar user forwarding six links, building a six-home collection and building another with reused listings. Use fictional or authorised listings. Confirm the proposed 15-minute target with the owner before seeing results.
 
@@ -52,6 +53,8 @@ Sprint Progress
 
 - [ ] Day 7 (3h): Testing, deployment (Supabase + Vercel Pro), pricing/pilot pages, 60s demo video
   - [ ] Connect the demo receipt to the founding pilot CTA when the pricing and pilot routes exist. Replace the embedded driver with hosted PostgreSQL and rerun isolation and transaction tests before deployment.
+
+- [ ] **Before the first pilot** — Verify browser Back, the viewing form and date entry on a real iPhone and Android phone.
 
 - [ ] **After Day 7, before the first pilot, F24** — One founder-created login per agency. Restrict properties, collections, links and summaries to that agency. Independently test isolation including changed IDs and duplication, deny F02 changes, and enforce disabling on the next request. No pilot starts before independent approval. See PRODUCT.md v1.3.
 
@@ -98,3 +101,12 @@ Day 3 was accepted and merged. The first Day 4 review accepted the database work
 B3 and W22–W24 are ready on day-4. The viewing form keeps unfinished edits and its retry key through close and reopen during the current page visit. Refresh discards unsent form details and reads saved viewing status from PostgreSQL. The demo alone prefills dates. See REVIEW.md for the navigation, retry, status and date evidence.
 
 Typecheck, lint, build, 14 unit/database tests, 2 production route checks and 18 Chromium buyer-flow tests passed. npm audit reported no known vulnerabilities. Stop for independent review. W25 remains on Day 5.
+
+## Day 5 handover
+
+Day 4 was accepted and merged. Day 5 is implemented on day-5 and awaits independent review. F01 was committed first in d5dbaeb. The workspace and lifecycle changes follow in 4c3039e. W14 settings were completed last. See [README](README.md#local-founder-access) for local key provisioning and the walkthrough. The app starts with the fictional Solara catalogue and no default founder credential.
+
+- The server checks founder sessions for /admin, its submission history and all management operations. Choose a managed collection for /demo explicitly. Visitor feedback stays separate. Private links use the managed collection directly.
+- Migrations 0005–0008 cover withdrawal and erasure, the trip limit, managed data and sanitised images, and agency theme settings. Migrations 0001–0004 are unchanged.
+- The stop point is independent Day 5 review. No hosted account, deployment, spend, messaging, translation work, link extension or agency login. The stopwatch exercise remains a separate test with the founder and an unfamiliar user.
+- Final verification passed typecheck, lint, build, 15 unit/database tests, 4 production integration checks, 18 Chromium buyer tests, npm audit and whitespace checks. Evidence is in the separate Codex Day 5 section of REVIEW.md.
